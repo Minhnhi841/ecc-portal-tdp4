@@ -19,3 +19,17 @@ Script ghi nội dung và ảnh đã chọn trong cùng một commit, giữ nguy
 - [Menu Apps Script](https://developers.google.com/apps-script/guides/menus)
 - [Quyền project gắn với Sheet](https://developers.google.com/apps-script/guides/bound)
 - [API tạo Git tree](https://docs.github.com/en/rest/git/trees#create-a-tree)
+
+## Duyệt tin và xem bài trên máy
+
+- Trong tab **Duyệt bài**, để trống **Chuyên mục** cho bài hoạt động. Với tin, điền **Tin tức** và dán URL HTTPS vào **Nguồn tin đã xác minh (HTTPS)** sau khi đã mở nguồn và đối chiếu nội dung. Giữ chuyên mục khi sửa bài đã ghi.
+- Ở chế độ chạy thử, chọn **Tải gói xem thử** sau khi duyệt. Người vận hành dùng lệnh dưới đây trong thư mục V2, rồi mở `http://127.0.0.1:4622/` bằng Brave. Có thể truyền nhiều gói vào cùng lệnh. Dừng bằng Ctrl+C để bỏ bản dựng tạm.
+- **Chạy thử đạt** xác nhận nội dung và ảnh đã qua kiểm tra. **Đã ghi GitHub** xác nhận commit trên nhánh v2. Kiểm tra URL của bài trên đúng bản triển khai trước khi báo bài đã xuất hiện.
+
+```sh
+node integrations/editorial/preview-approved.mjs "/đường/dẫn/gói-đã-duyệt.json"
+```
+
+## Hoàn tác
+
+Dừng bản xem thử tạm bằng Ctrl+C. Đối với bài đã ghi GitHub, dùng menu gỡ bài trong Sheet và dựng lại. Nếu cần hoàn tác mã, dùng commit revert theo lịch sử nhánh v2 và dựng lại phiên bản trước. Công bố website cần phê duyệt riêng sau khi kiểm tra quyền sử dụng ảnh, nguồn tin và quyền riêng tư của Form góp ý.

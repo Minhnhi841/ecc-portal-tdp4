@@ -9,8 +9,9 @@ const TDP4_EDITORIAL = {
   maximumPhotoBytes: 1024 * 1024,
   maximumPhotoEdge: 1600,
   headers: ['Mã bản gửi', 'Đường dẫn bài', 'Tiêu đề', 'Tóm tắt', 'Nội dung đăng',
-    'Trạng thái', 'Giờ đăng (ISO)', 'SHA tệp', 'Commit GitHub', 'Kết quả', 'Ảnh từ Form'],
-  category: 'Hoạt động khu dân cư'
+    'Trạng thái', 'Giờ đăng (ISO)', 'SHA tệp', 'Commit GitHub', 'Kết quả', 'Ảnh từ Form', 'Chuyên mục', 'Nguồn tin đã xác minh (HTTPS)'],
+  category: 'Hoạt động khu dân cư',
+  newsCategory: 'Tin tức'
 };
 
 function addTdp4EditorialMenu() {
@@ -82,6 +83,7 @@ function publishTdp4Activity() {
     const dialog = HtmlService.createTemplateFromFile('ReviewPhotos');
     dialog.data = {
       row, revision: tdp4Revision_(record), title: record.title, summary: record.summary,
+      category: record.category || TDP4_EDITORIAL.category, source: record.source,
       body: record.body, count: record.photos.length, maximumEdge: TDP4_EDITORIAL.maximumPhotoEdge,
       maximumBytes: TDP4_EDITORIAL.maximumPhotoBytes, writing: tdp4Writing_()
     };
@@ -166,14 +168,17 @@ function tdp4ReviewSheet_(book, create) {
     .some((value, index) => value !== headers[index])) {
     throw Error('Tab Duyệt bài chưa có hoặc tiêu đề cột đã thay đổi. Hãy kiểm tra cấu trúc tab.');
   }
-  if (sheet.getMaxColumns() < 11 && create) sheet.insertColumnAfter(10);
-  const photoHeader = sheet.getMaxColumns() >= 11 ? sheet.getRange(1, 11) : null;
-  if (create && photoHeader && !photoHeader.getDisplayValue() && sheet.getLastColumn() === 10) {
-    photoHeader.setValue(headers[10]).setFontWeight('bold').setBackground('#eceff1');
-    sheet.setColumnWidth(11, 240);
-  }
-  if (!photoHeader || photoHeader.getDisplayValue() !== headers[10]) {
-    throw Error('Hãy chạy TDP4 → Khởi tạo tab Duyệt bài để thêm cột ảnh.');
+  for (let index = 10; index < headers.length; index++) {
+    const column = index + 1;
+    if (sheet.getMaxColumns() < column && create) sheet.insertColumnAfter(index);
+    const header = sheet.getMaxColumns() >= column ? sheet.getRange(1, column) : null;
+    if (create && header && !header.getDisplayValue() && sheet.getLastColumn() === index) {
+      header.setValue(headers[index]).setFontWeight('bold').setBackground('#eceff1');
+      sheet.setColumnWidth(column, 240);
+    }
+    if (!header || header.getDisplayValue() !== headers[index]) {
+      throw Error('Hãy chạy TDP4 → Khởi tạo tab Duyệt bài để cập nhật các cột.');
+    }
   }
   return sheet;
 }
@@ -191,14 +196,14 @@ function tdp4SelectedEditorialRow_(sheet) {
 function tdp4ReadEditorialRow_(sheet, row) {
   const range = sheet.getRange(row, 1, 1, TDP4_EDITORIAL.headers.length);
   if (range.getFormulas()[0].some(Boolean)) throw Error('Dòng duyệt chỉ dùng văn bản thuần.');
-  const [key, slug, title, summary, body, state, publishedAt, fileSha, commitUrl, note] =
+  const [key, slug, title, summary, body, state, publishedAt, fileSha, commitUrl, note, , category, source] =
     range.getDisplayValues()[0];
   if (!/^[0-9a-f]{64}$/.test(key) || !/^hoat-dong-[0-9a-f-]{36}$/.test(slug) ||
       (fileSha && !/^[0-9a-f]{40}$/.test(fileSha))) {
     throw Error('Mã bài hoặc SHA không hợp lệ. Hãy dùng menu để nhập dòng từ tab phản hồi.');
   }
   const photos = tdp4PhotoLinks_(sheet.getRange(row, 11), range.getValues()[0][10]);
-  return {key, slug, title, summary, body, state, publishedAt, fileSha, commitUrl, note, photos};
+  return {key, slug, title, summary, body, state, publishedAt, fileSha, commitUrl, note, photos, category: category.trim(), source: source.trim()};
 }
 
 function tdp4EditorialArticle_(record, publishedAt) {
@@ -215,11 +220,25 @@ function tdp4EditorialArticle_(record, publishedAt) {
     slug: record.slug,
     status: 'published',
     publishedAt,
-    category: TDP4_EDITORIAL.category,
+    category: tdp4Collection_(record) === 'news' ? TDP4_EDITORIAL.newsCategory : TDP4_EDITORIAL.category,
     title: record.title.trim(),
     summary: record.summary.trim(),
-    body: record.body.trim()
+    body: record.body.trim(),
+    ...(tdp4Collection_(record) === 'news' ? { sourceUrl: tdp4NewsSource_(record.source), sourceName: 'Nguồn tin đã xác minh' } : {})
   };
+}
+
+function tdp4Collection_(record) {
+  if (record.category === TDP4_EDITORIAL.newsCategory) return 'news';
+  if (!record.category || record.category === TDP4_EDITORIAL.category) return 'activities';
+  throw Error('Chuyên mục phải là Hoạt động khu dân cư hoặc Tin tức.');
+}
+
+function tdp4NewsSource_(source) {
+  if (!/^https:\/\/(?:[a-z0-9-]+\.)+[a-z0-9-]+(?::\d+)?(?:[/?#][^\s]*)?$/i.test(source || '')) {
+    throw Error('Tin tức cần liên kết HTTPS tới nguồn công khai đã được người duyệt xác minh.');
+  }
+  return source;
 }
 
 function tdp4CheckReview_(sheet, row, revision, writing) {
@@ -283,7 +302,7 @@ function tdp4WriteEditorial_(record, article, token, images) {
   const base = '/repos/' + repository;
   const ref = '/git/refs/heads/' + branch;
   const head = tdp4GithubEditorial_('get', base + '/git/ref/heads/' + branch, token, null, [200]).body.object.sha;
-  const path = 'content/activities/' + record.slug + '.json';
+  const path = 'content/' + tdp4Collection_(record) + '/' + record.slug + '.json';
   const existing = tdp4GithubEditorial_('get', base + '/contents/' + path + '?ref=' + head, token, null, [200, 404]);
   const current = existing.body;
   const currentText = current && Utilities.newBlob(Utilities.base64Decode(current.content.replace(/\s/g, '')))
@@ -444,7 +463,11 @@ function tdp4SubmitEditorial(row, revision, writing, selected) {
         width: image.width, height: image.height
       }));
     }
-    return tdp4SaveEditorial_(sheet, row, record, article, images, writing);
+    const message = tdp4SaveEditorial_(sheet, row, record, article, images, writing);
+    return {
+      message,
+      preview: writing ? null : {collection: tdp4Collection_(record), article, images}
+    };
   });
 }
 

@@ -18,11 +18,13 @@
 </head>
 <body>
   <h1 id="title"></h1>
+  <p id="category"></p>
   <p id="summary"></p>
   <div id="body"></div>
   <div id="photos"></div>
   <p id="message" role="status" aria-live="polite"></p>
   <button id="confirm" disabled></button>
+  <button id="download" type="button" hidden>Tải gói xem thử</button>
   <button id="close" type="button">Đóng</button>
 <script>
 const review = JSON.parse(<?!= JSON.stringify(JSON.stringify(data)).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029') ?>);
@@ -31,6 +33,7 @@ const message = byId('message');
 const confirm = byId('confirm');
 const photos = [];
 byId('title').textContent = review.title;
+byId('category').textContent = [review.category, review.source].filter(Boolean).join(' · ');
 byId('summary').textContent = review.summary;
 byId('body').textContent = review.body;
 confirm.textContent = review.writing ? 'Ghi bài vào GitHub' : 'Chạy thử bài và ảnh';
@@ -109,7 +112,19 @@ confirm.onclick = async () => {
   try {
     const selected = photos.filter(photo => photo.checkbox.checked)
       .map(photo => ({index: photo.index, data: photo.data, alt: photo.alt.value}));
-    message.textContent = await call('tdp4SubmitEditorial', review.row, review.revision, review.writing, selected);
+    const result = await call('tdp4SubmitEditorial', review.row, review.revision, review.writing, selected);
+    message.textContent = result.message;
+    if (result.preview) {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(result.preview)], {type: 'application/json'}));
+      const download = byId('download');
+      download.hidden = false;
+      download.onclick = () => {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = result.preview.article.slug + '-tdp4-preview.json';
+        link.click();
+      };
+    }
   } catch (error) {
     message.textContent = (error.message || 'Không thể xử lý bài.') + ' Mở lại cửa sổ để thử lại.';
   } finally {
