@@ -90,12 +90,15 @@ function listing(channel, home=false){
  const posts=home ? latest(channel.items) : channel.items;
  const heading=home?'h3':'h2';
  if(!posts.length)return empty(channel.blank);
- return posts.map(p=>`<article class="post">
-   ${pic(p.cover,p.coverAlt)}
+ return posts.map(p=>{
+   const preview=p.cover ? {path:p.cover,alt:p.coverAlt} : p.gallery?.[0];
+   return `<article class="post">
+   ${preview ? pic(preview.path,preview.alt,'lazy',preview.width,preview.height) : ''}
    <div class="meta">${esc(p.category)} · ${dateText(p)}</div>
    <${heading}><a href="${p.route}">${esc(p.title)}</a></${heading}>
    <p>${esc(p.summary)}</p>
- </article>`).join('');
+ </article>`;
+ }).join('');
 }
 function activityListing(channel){
  if(!channel.items.length)return empty(channel.blank);

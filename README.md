@@ -30,6 +30,6 @@ Xem [quy trình nhận, duyệt và đưa bài lên V2](docs/EDITORIAL.md).
 
 ## Duyệt bài trong Google Sheets
 
-Menu TDP4 hỗ trợ nhập một phản hồi vào tab duyệt, biên tập, xác nhận ghi bài chữ vào nhánh `v2` của kho riêng và gỡ bài. Xem [cách cài đặt và thử Apps Script](integrations/editorial/README.md).
+Menu TDP4 hỗ trợ nhập một phản hồi vào tab duyệt, biên tập, duyệt ảnh đính kèm và xác nhận ghi bài vào nhánh `v2` của kho riêng và gỡ bài. Xem [cách cài đặt và thử Apps Script](integrations/editorial/README.md).
 
 Nhánh V2 trong kho riêng giữ bài ra quân dạng chữ. Bộ ảnh ra quân còn chờ rà quyền sử dụng và nằm trong bản xem thử trên Mac.

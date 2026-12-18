@@ -6,7 +6,7 @@
 2. Điền **Tên hoạt động** và **Kể vài dòng về hoạt động**. Điền ngày nếu nhớ, hoặc để trống.
 3. Bấm **Submit / Gửi**. Màn hình hiện “Đã gửi để duyệt, chưa đăng lên web”.
 
-Minh nhận và xử lý ảnh riêng nếu bài cần ảnh. Form hiện có ba ô, chưa có nút tải ảnh. Cán bộ không cần viết tóm tắt, tìm URL nguồn, nén ảnh, soạn alt hoặc dùng GitHub.
+Cán bộ tải ảnh trong câu hỏi **Hình ảnh hoạt động**, tối đa 5 tệp, mỗi tệp tối đa 10 MB. Form đưa ảnh vào Drive nội bộ để Minh duyệt cùng nội dung.
 
 ## Minh nhận và duyệt
 
@@ -33,4 +33,4 @@ Trạng thái trong JSON điều khiển đầu ra của trình dựng. Quyền 
 
 ## Duyệt bài trong Google Sheets
 
-Có thể dùng [menu TDP4 trong bảng duyệt](../integrations/editorial/README.md) để biên tập và tạo tệp bài chữ trên nhánh `v2`. Tài liệu này mô tả cả quy trình sửa tệp thủ công khi cần xử lý ảnh đã duyệt.
+Có thể dùng [menu TDP4 trong bảng duyệt](../integrations/editorial/README.md) để biên tập nội dung, duyệt ảnh và ghi bài lên nhánh `v2`.
