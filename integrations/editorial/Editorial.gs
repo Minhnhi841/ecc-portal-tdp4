@@ -28,6 +28,7 @@ function onOpen() {
 }
 
 function setupTdp4Editorial() {
+  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
   tdp4EditorialAction_(() => {
     const book = SpreadsheetApp.getActiveSpreadsheet();
     tdp4WithEditorialLock_(() => {
