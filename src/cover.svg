@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" fill="none">
+  <defs>
+    <path id="row" d="M5 380Q178 221 390 308T850 229"/>
+    <path id="ridge" d="M210 420C376 254 598 304 819 160"/>
+    <path id="leaf" d="M0 0Q-33-38-5-81Q25-62 24-32Q24-11 0 0" fill="#16716f"/>
+    <g id="sprig">
+      <use href="#leaf" transform="rotate(17)"/>
+      <use href="#leaf" transform="translate(0 25) rotate(-45) scale(.9)"/>
+      <use href="#leaf" transform="translate(2 42) rotate(62) scale(.98)"/>
+      <use href="#leaf" transform="translate(-7 75) rotate(-63) scale(1.07)"/>
+      <use href="#leaf" transform="translate(-8 105) rotate(74) scale(1.12)"/>
+      <path d="M-10 150Q-18 99 0 43L10-58M-47-19Q-15 5 0 35L57 9M-67 43L-8 79M-7 109L68 81" stroke="#62ccc1" stroke-width="2"/>
+      <g fill="#ff9369"><circle cx="-7" cy="53" r="9"/><circle cx="10" cy="62" r="8"/><circle cx="-13" cy="90" r="8"/></g>
+      <g fill="#ffcc80"><circle cx="-14" cy="68" r="7"/><circle cx="4" cy="82" r="9"/></g>
+    </g>
+  </defs>
+  <g class="sun">
+  <circle cx="540" cy="175" r="112" fill="#ffdf79"/>
+  <g stroke="#ffdf79" stroke-opacity=".45">
+    <circle cx="540" cy="175" r="123"/><circle cx="540" cy="175" r="134"/>
+  </g>
+  </g>
+  <path class="birds" d="M292 111q16-4 26 8q1-12 20-18M343 76q12 0 17 9q5-10 16-11M240 147q12-4 21 4q0-10 11-14" stroke="#daeffe" stroke-width="3" stroke-linecap="round"/>
+  <path fill="#3474b1" d="M35 350Q151 292 242 216C329 145 343 223 426 196S518 147 584 174Q673 204 800 93V400H35Z"/>
+  <path fill="#1b968f" d="M20 390C292 330 238 216 472 225S702 123 800 154V400H22Z"/>
+  <path fill="#39bcb1" d="M0 390Q178 221 390 308T850 229V400H0Z"/>
+  <g stroke="#9ae4bf" stroke-width="3">
+    <use href="#row" y="19"/><use href="#row" y="30"/><use href="#row" y="43"/><use href="#row" y="58"/><use href="#row" y="75"/><use href="#row" y="94"/><use href="#row" y="115"/>
+  </g>
+  <path fill="#155798" d="M210 420C376 254 598 304 819 160V420Z"/>
+  <g stroke="#59bcd3" stroke-width="2">
+    <use href="#ridge" y="10"/><use href="#ridge" y="22"/><use href="#ridge" y="36"/><use href="#ridge" y="52"/><use href="#ridge" y="70"/><use href="#ridge" y="90"/><use href="#ridge" y="112"/><use href="#ridge" y="136"/><use href="#ridge" y="162"/>
+  </g>
+  <path fill="#0b346a" d="M329 401Q635 362 800 291V401Z"/>
+  <use href="#sprig" transform="translate(637 324) rotate(-45) scale(1.23)"/>
+  <use href="#sprig" transform="translate(738 243) rotate(-6) scale(1.3)"/>
+  <use href="#sprig" transform="translate(794 340) rotate(46)"/>
+</svg>

@@ -33,3 +33,25 @@
   window.addEventListener('focus', refresh);
   document.addEventListener('visibilitychange', refresh);
 })();
+
+// Navigation stays available without scripting.
+for (const toggle of document.querySelectorAll('.menu')) {
+  const bar = toggle.parentElement;
+  const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+  const close = () => toggle.setAttribute('aria-expanded', 'false');
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(!isOpen())));
+  bar.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && isOpen()) {
+      close();
+      toggle.focus();
+    }
+  });
+  bar.addEventListener('focusout', event => {
+    if (!bar.contains(event.relatedTarget)) close();
+  });
+  document.addEventListener('click', event => {
+    if (!bar.contains(event.target)) close();
+  });
+  window.addEventListener('pageshow', close);
+}

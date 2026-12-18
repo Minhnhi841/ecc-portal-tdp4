@@ -9,8 +9,16 @@ const root=process.cwd();
 const routes=['/','/tin-tuc/','/hoat-dong/','/dich-vu/','/gop-y/','/lien-he/','/chinh-sach-rieng-tu/'];
 const credit='Phát triển bởi Trần Đăng Minh - Phó Bí Thư Đoàn thanh niên TDP4';
 const builder=()=>execFileSync(process.execPath,['src/build.mjs'],{cwd:root});
+async function prepareFixture(destination){
+ await fs.cp(path.join(root,'src'),path.join(destination,'src'),{recursive:true});
+ const content=path.join(destination,'content');
+ await fs.mkdir(content);
+ await fs.copyFile(path.join(root,'content','site.json'),path.join(content,'site.json'));
+ for(const collection of ['news','activities','services'])await fs.mkdir(path.join(content,collection));
+}
 test('all routes, navigation, persistent dialog and safe preview over HTTP',async()=>{
  builder();
+ const {feedbackFormUrl}=JSON.parse(await fs.readFile('content/site.json','utf8'));
  const port=49219;
  const server=spawn(process.execPath,['src/preview.mjs'],{env:{...process.env,PORT:String(port)}});
  try{
@@ -24,7 +32,13 @@ test('all routes, navigation, persistent dialog and safe preview over HTTP',asyn
    assert.ok(page.includes(credit));assert.match(page,/class="float" data-chat/);
    assert.match(page,/href="\/lien-he\/">Liên hệ/);
    assert.equal((page.match(/<nav[^>]*>(.*?)<\/nav>/s)[1].match(/<a /g)).length,5);
-   assert.doesNotMatch(page,/fetch\(|forms\.gle|docs\.google\.com/);
+   assert.doesNotMatch(page,/fetch\(|forms\.gle/);
+   if(route==='/gop-y/'&&feedbackFormUrl){
+    assert.ok(page.includes(`src="${feedbackFormUrl}?embedded=true"`));
+    assert.ok(page.includes(`href="${feedbackFormUrl}"`));
+   }else{
+    assert.doesNotMatch(page,/docs\.google\.com/);
+   }
   }
   assert.equal((await fetch(prefix+'/khong-co/')).status,404);
   assert.equal((await fetch(prefix+'/api/chat',{method:'POST'})).status,405);
@@ -34,7 +48,11 @@ test('all routes, navigation, persistent dialog and safe preview over HTTP',asyn
 test('fixture: draft never exported, raw body escaped, invalid source rejected',async()=>{
  const p=await fs.mkdtemp(path.join(os.tmpdir(),'portal-test-'));
  try{
-  for(const f of ['src','content'])await fs.cp(path.join(root,f),path.join(p,f),{recursive:true});
+  await prepareFixture(p);
+  // The article fixture has its own temporary content tree without site media.
+  const settings=path.join(p,'content/site.json');
+  const site=JSON.parse(await fs.readFile(settings,'utf8'));
+  await fs.writeFile(settings,JSON.stringify({...site,heroImage:'',heroAlt:'',contactImage:'',contactAlt:''}));
   const build=()=>execFileSync(process.execPath,['src/build.mjs'],{cwd:p,stdio:'pipe'});
   const article={id:'fixture',slug:'fixture',title:'Synthetic only',summary:'Fixture only',body:'<script>bad()</script>',category:'Fixture',publishedAt:'2020-01-01T00:00:00+07:00',status:'draft',sourceName:'Example',sourceUrl:'https://example.com/'};
   const target=path.join(p,'content/news/fixture.json');
@@ -55,4 +73,53 @@ test('cached-page service visibility honors inclusive start and exclusive end',a
  vm.runInNewContext(await fs.readFile('src/portal.js','utf8'),{Date:Time,clearTimeout(){},setTimeout(f){cb=f;},document:{querySelector(s){return s==='dialog'?{addEventListener(){}}:empty;},querySelectorAll(s){return s==='[data-service]'?[service]:[];},addEventListener(s,f){events[s]=f;}},window:{addEventListener(s,f){events[s]=f;}}});
  assert.equal(service.hidden,true);now++;cb();assert.equal(service.hidden,false);assert.equal(empty.hidden,true);
  now=Date.parse(service.dataset.end);events.pageshow();assert.equal(service.hidden,true);assert.equal(empty.hidden,false);
+});
+
+test('home and contact photos are optional, independent and require descriptions', async()=>{
+ const temp=await fs.mkdtemp(path.join(os.tmpdir(),'portal-media-'));
+ try{
+  await prepareFixture(temp);
+  const setup=path.join(temp,'content/site.json');
+  const config=JSON.parse(await fs.readFile(setup,'utf8'));
+  const build=()=>execFileSync(process.execPath,['src/build.mjs'],{cwd:temp,stdio:'pipe'});
+  const save=()=>fs.writeFile(setup,JSON.stringify(config));
+  const read=route=>fs.readFile(path.join(temp,'dist',route,'index.html'),'utf8');
+  Object.assign(config,{heroImage:'',heroAlt:'',contactImage:'',contactAlt:''});
+  await save();build();
+  assert.match(await read(''),/class="hills"/);
+  assert.doesNotMatch(await read('lien-he'),/class="contact-photo"/);
+  await fs.mkdir(path.join(temp,'media'));
+  // Check the HTML and file wiring only. No real images are used or served.
+  for(const name of ['cover','contact']) await fs.writeFile(path.join(temp,'media',name+'.webp'),'');
+  config.contactImage='media/contact.webp';
+  await save();assert.throws(build);
+  config.contactAlt='TEST & TEST';
+  await save();build();
+  assert.match(await read('lien-he'),/src="\/media\/contact.webp" alt="TEST &amp; TEST"/);
+  assert.match(await read(''),/class="hills"/);
+  config.heroImage='media/cover.webp';
+  await save();assert.throws(build);
+  config.heroAlt='TEST';
+  await save();build();
+  assert.match(await read(''),/src="\/media\/cover.webp" alt="TEST"/);
+  assert.doesNotMatch(await read(''),/class="hills"|contact.webp/);
+  assert.doesNotMatch(await read('lien-he'),/cover.webp/);
+  config.contactImage='../contact.webp';
+  await save();assert.throws(build);
+ }finally{await fs.rm(temp,{recursive:true,force:true});}
+});
+
+test('configured homepage and contact images match the assets served in the preview', async()=>{
+ builder();
+ const config=JSON.parse(await fs.readFile('content/site.json','utf8'));
+ for(const [route,key] of [['','hero'],['lien-he','contact']]){
+  const file=config[key+'Image']?.replace(/^\//,'');
+  if(!file)continue;
+  const page=await fs.readFile(path.join('dist',route,'index.html'),'utf8');
+  assert.ok(page.includes('src="/'+file+'"'));
+  assert.ok(config[key+'Alt']?.trim());
+  const original=await fs.readFile(file);
+  assert.ok(original.length>0 && original.length<=1024*1024);
+  assert.deepEqual(await fs.readFile(path.join('dist',file)),original);
+ }
 });

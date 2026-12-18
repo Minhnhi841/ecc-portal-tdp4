@@ -1,15 +1,36 @@
-# Biên tập nội dung TDP4: quy trình miễn phí
+# Biên tập Hoạt động khu dân cư TDP4
 
-**Quyết định trước nghiệm thu:** Không cấp quyền Pages CMS Free cho người chỉ được soạn bài. Kết nối Pages CMS/GitHub không đồng nghĩa có quyền duyệt trước xuất bản; Free cho phép cộng tác viên tạo/sửa/xóa nội dung được cấu hình và không có giới hạn theo nhánh. Không mua Pro, không vận hành hai luồng song song.
+## Cán bộ gửi bài
 
-## Một luồng duyệt, không phát sinh tiền
-1. Người biên tập gửi bản thảo bằng biểu mẫu biên tập dành riêng cho danh sách tài khoản được duyệt, không dùng Form góp ý của cư dân. Nếu Google Forms không giới hạn được đúng người, dùng mẫu bản thảo trong thư mục Drive chia sẻ Restricted cho đúng người, không mở Form công khai.
-2. Trường tối thiểu: loại bài (Tin tức / Hoạt động / Dịch vụ), nhan đề, tóm tắt, nội dung, nguồn chính thức cho tin dẫn nguồn, hình đã được phép sử dụng, mô tả hình. Dịch vụ phải có thời điểm bắt đầu/kết thúc theo giờ Việt Nam và đường dẫn đã kiểm tra. Không dán dữ liệu cư dân.
-3. Minh hoặc người được giao duyệt nội dung và hình. Giữ bản thảo và quyết định trong Drive riêng; trạng thái nội bộ: Nháp → Chờ duyệt → Đã duyệt / Trả sửa. Người gửi không có quyền xuất bản hoặc chỉnh file đã duyệt.
-4. Chỉ người được cấp quyền repo cập nhật bài đã duyệt. Dùng slug ổn định và hình đã xóa EXIF; xem bản dựng, kiểm tra nguồn, alt, thời hạn và đối chiếu thay đổi với bản đã duyệt. Không đưa bản thảo, thông tin cư dân hoặc ảnh chưa duyệt vào Git.
-5. Kiểm tra bài sau khi deploy; sửa cùng slug. Gỡ bài bằng bản cập nhật có kiểm tra, lưu ý cache và lịch sử Git có thể giữ bản cũ. Thu hồi quyền khi đổi người.
+1. Mở liên kết **Gửi bài hoạt động TDP4** do Minh cung cấp. Đăng nhập đúng tài khoản Google đã được Minh cho phép.
+2. Điền **Tên hoạt động** và **Kể vài dòng về hoạt động**. Điền ngày nếu nhớ, hoặc để trống.
+3. Bấm **Submit / Gửi**. Màn hình hiện “Đã gửi để duyệt, chưa đăng lên web”.
 
-## Bằng chứng cần có
-Tài khoản thử gửi được nhưng không đọc hồ sơ cư dân, sửa bản đã duyệt, vào repo hay xuất bản; sau thu hồi không gửi/sửa được qua đường cũ. Người xuất bản chạy đủ build/test và đối chiếu SHA với version triển khai. Không mời hoặc gửi thư tới tài khoản thật khi chưa được duyệt.
+Minh nhận và xử lý ảnh riêng nếu bài cần ảnh. Form hiện có ba ô, chưa có nút tải ảnh. Cán bộ không cần viết tóm tắt, tìm URL nguồn, nén ảnh, soạn alt hoặc dùng GitHub.
 
-Nguồn: https://pagescms.org/docs/guides/collaborators/ và https://pagescms.org/pricing/
+## Minh nhận và duyệt
+
+- Mở biểu mẫu **Gửi bài hoạt động TDP4** trong Google Forms trên tài khoản quản trị đã xác nhận. Vào **Responses → Individual** để xem từng bản gửi.
+- Ghi quyết định trong hồ sơ riêng của người duyệt. Dùng Nháp, Chờ duyệt, Đã duyệt hoặc Trả sửa. Cán bộ gửi bài không chỉnh biểu mẫu quản trị hoặc bản nội dung đã chốt. Chỉ giao phần đã duyệt cho người có quyền quản lý mã nguồn để đưa lên V2.
+- Người duyệt rà ngày, sự kiện, nguồn, quyền sử dụng ảnh và thông tin riêng tư. Nếu yêu cầu sửa, hướng dẫn cán bộ gửi lại hoặc bổ sung qua kênh riêng theo thỏa thuận của tổ. Phần góp ý của cư dân dùng luồng riêng.
+- Không cấp Pages CMS Free cho người chỉ soạn bài. Vai trò cộng tác viên của Pages CMS Free không đáp ứng yêu cầu duyệt trước khi ghi lên nhánh phát hành. [Tài liệu Pages CMS](https://pagescms.org/docs/guides/collaborators/)
+
+## Trạng thái và kiểm chứng
+
+- Tài khoản quản trị là chủ sở hữu duy nhất. Cả **Editor view** và **Responder view** đều **Restricted**. Kênh đang mở nhận riêng theo danh sách quyền hiện có. Chưa mời cán bộ. Kết quả trả lời không hiện cho người gửi.
+- Đã dùng tài khoản chủ sở hữu điền hai ô bắt buộc, để trống ngày, bấm gửi và thấy đúng lời xác nhận. Một phản hồi thử tên “Bài thử quy trình TDP4” vẫn còn trong Responses để nhận diện lần thử. Brave 390 px với hồ sơ chưa đăng nhập bị chặn khỏi màn hình gửi.
+- Khi có danh sách được duyệt, chỉ thêm quyền **Responder**. Trước khi nhận bản thật, thử bằng một tài khoản được mời, một tài khoản đã đăng nhập ngoài danh sách và tài khoản đã thu hồi quyền. Kiểm tra người gửi cũng không có quyền xem phản hồi, sửa biểu mẫu hoặc vào kho mã nguồn. Các ca này chưa thử vì chưa cấp quyền cho tài khoản khác.
+- Trên Brave ở 390 px, nháp giả không có thẻ và đường dẫn trả 404. Sau bước duyệt mô phỏng, thẻ và bài xuất hiện. Sau khi gỡ fixture, hai tệp bài thật khớp từng byte với bản trước thử và cả hai trang trả HTTP 200. Kích thước điện thoại là mô phỏng. Thao tác gửi Forms của chủ sở hữu đã thử ở cửa sổ Brave trên Mac.
+
+## Đưa bài Hoạt động đã duyệt lên V2
+
+1. Minh đọc bản gửi và giữ bản gốc trong kênh nhận riêng. Việc chọn trạng thái, xác minh ngày, kiểm nguồn, tóm tắt và duyệt ảnh thuộc về Minh hoặc người được giao. Ghi quyết định cùng bản nội dung chốt trong hồ sơ riêng của người duyệt (Nháp, Chờ duyệt, Đã duyệt hoặc Trả sửa).
+2. Sau khi chốt Đã duyệt, Minh giao cho người có quyền quản lý mã nguồn bản chữ và ảnh được phép hiển thị. Chỉ copy phần nội dung đã duyệt sang website. Ngày hoạt động khác ngày đăng và có thể không biết.
+3. Người quản lý mã nguồn sao chép [mẫu JSON](templates/hoat-dong-da-duyet.json) vào `content/activities/<slug>.json`. Tên tệp, `id` và `slug` dùng cùng chuỗi không dấu, viết thường và nối bằng gạch ngang. Thay nội dung mẫu và `publishedAt` bằng giờ dự kiến hiển thị trên V2, có múi giờ `+07:00`. `published` cho phép hiện trên bản dựng. Thao tác này thuộc người quản lý mã nguồn sau khi có duyệt. Nếu có nguồn công khai đã kiểm, điền cả tên và URL HTTPS. Nếu có ảnh đã duyệt, dùng bản bỏ EXIF trong `media/` và thêm từng mục vào `gallery` theo dạng `{"path":"media/ten-anh.webp","alt":"Mô tả ảnh bằng tiếng Việt"}`. Ảnh đầu tiên được dùng trên thẻ khi chưa có ảnh bìa riêng.
+4. Chạy `npm run build` và `npm test`. Mở tab [Hoạt động](http://127.0.0.1:4621/hoat-dong/) rồi kiểm tra thẻ, bài chi tiết, nguồn và bộ ảnh. Nếu máy chủ chưa chạy, dùng `PORT=4621 npm run preview` trong thư mục V2. Giữ slug khi sửa bài cũ. Để gỡ bài khỏi V2, chuyển sang `archived` và dựng lại.
+
+Trạng thái trong JSON điều khiển đầu ra của trình dựng. Quyền Drive và quyền quản lý mã nguồn là hai phần riêng. Mẫu chỉ dành cho người quản lý mã nguồn. Người gửi điền tên hoạt động, vài dòng kể việc đã làm và ngày nếu nhớ.
+
+## Duyệt bài trong Google Sheets
+
+Có thể dùng [menu TDP4 trong bảng duyệt](../integrations/editorial/README.md) để biên tập và tạo tệp bài chữ trên nhánh `v2`. Tài liệu này mô tả cả quy trình sửa tệp thủ công khi cần xử lý ảnh đã duyệt.
