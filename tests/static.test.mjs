@@ -123,3 +123,41 @@ test('configured homepage and contact images match the assets served in the prev
   assert.deepEqual(await fs.readFile(path.join('dist',file)),original);
  }
 });
+
+test('preview thumbnails preserve albums and news documents are rendered with source links',async()=>{
+ const temp=await fs.mkdtemp(path.join(os.tmpdir(),'portal-attachments-'));
+ try{
+  await prepareFixture(temp);
+  const site=JSON.parse(await fs.readFile(path.join(temp,'content/site.json'),'utf8'));
+  await fs.writeFile(path.join(temp,'content/site.json'),JSON.stringify({...site,heroImage:'',contactImage:''}));
+  await fs.mkdir(path.join(temp,'media'));
+  const files=['album.webp','rules-1.jpg','rules-2.jpg'];
+  for(const file of files)await fs.writeFile(path.join(temp,'media',file),'synthetic media');
+  const entry={category:'Fixture',summary:'Fixture summary',body:'Fixture body',publishedAt:'2020-01-01T00:00:00+07:00',status:'published'};
+  const put=(collection,slug,extra)=>fs.writeFile(path.join(temp,'content',collection,slug+'.json'),JSON.stringify({...entry,id:slug,slug,title:slug,...extra}));
+  await put('activities','album',{gallery:[{path:'media/album.webp',alt:'Fixture album'}]});
+  await put('activities','no-image',{});
+  const doc={title:'Rules',pages:['media/rules-1.jpg','media/rules-2.jpg'],sourceUrl:'https://example.com/rules.pdf'};
+  const news={sourceName:'Example',sourceUrl:'https://example.com/',documents:[doc]};
+  await put('news','documents',news);
+  const build=()=>execFileSync(process.execPath,['src/build.mjs'],{cwd:temp,stdio:'pipe'});
+  const read=(...route)=>fs.readFile(path.join(temp,'dist',...route,'index.html'),'utf8');
+  build();
+  const home=await read();
+  assert.equal((home.match(/class="brief"/g)??[]).length,3);
+  for(const thumbnail of ['/portal-default.jpg','/media/album.webp','/media/rules-1.jpg']){
+   assert.ok(home.includes(`src="${thumbnail}" alt=""`));
+  }
+  assert.match(await read('hoat-dong','album'),/<figure><img src="\/media\/album.webp" alt="Fixture album"/);
+  const article=await read('tin-tuc','documents');
+  assert.match(article,/<summary>Rules \(2 trang\)<\/summary>/);
+  assert.match(article,/<option>1<\/option><option>2<\/option>/);
+  assert.ok(article.indexOf('/media/rules-1.jpg')<article.indexOf('/media/rules-2.jpg'));
+  assert.ok(article.includes('href="https://example.com/rules.pdf"'));
+  assert.equal(await fs.readFile(path.join(temp,'dist','media','rules-2.jpg'),'utf8'),'synthetic media');
+
+  doc.sourceUrl='javascript:alert(1)';
+  await put('news','documents',news);
+  assert.throws(build);
+ }finally{await fs.rm(temp,{recursive:true,force:true});}
+});

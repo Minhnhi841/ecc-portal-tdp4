@@ -267,3 +267,36 @@ dialog::backdrop { background: #061d3cb0 }
   .activity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .activity-card-media { aspect-ratio: 16 / 10 }
 }
+
+/* Bảng tin của tổ */
+.brief {
+  position: relative; display: grid; align-items: start;
+  grid-template-columns: clamp(6rem, 10vw, 9rem) minmax(0,1fr);
+  gap: .55rem 1rem; margin-top: 1rem; padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.brief img { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: contain; background: var(--mist); border-radius: .55rem; grid-row: span 2 }
+.brief .meta { font-size: .92rem; margin-bottom: .32rem }
+.brief :is(h2,h3) { font-size: 1.18rem; line-height: 1.36; text-wrap: pretty; letter-spacing: -.012em }
+.brief a { display: inline; text-decoration: none; color: var(--ink) }
+.brief a::after { content: ""; position: absolute; inset: 0 }
+.brief:hover a, .brief a:focus-visible { text-decoration: underline; color: var(--link) }
+.brief a:focus-visible::after { outline: 3px solid #ad3700; outline-offset: 3px }
+.brief p { margin: 0; color: var(--muted); font-size: 1rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden }
+@media(max-width: 600px), (min-width: 761px) and (max-width: 1040px) {
+  .brief { grid-template-columns: 25% 1fr; column-gap: .8rem }
+  .brief img { grid-row: auto; aspect-ratio: 1; object-fit: contain; background: var(--mist) }
+  .brief p { grid-column: 1/-1 }
+  .brief :is(h2,h3) { font-size: 1.06rem }
+}
+.reader { margin-block: 1.4rem; border: 1px solid var(--line); border-radius: .7rem; background: var(--mist) }
+.reader summary { padding: .9rem; cursor: pointer; color: var(--blue); font-weight: 700 }
+.reader-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; padding: .5rem; background: var(--mist); position: sticky; top: 0; z-index: 1 }
+.reader-tools select { font: inherit; background: white; color: var(--ink); min-height: 44px; border: 1px solid var(--line); border-radius: .4rem }
+.reader-tools [data-step] { font-size: 1.65rem }
+.reader-tools [data-zoom] { margin-left: auto; padding: .45rem .8rem }
+.reader-tools button:disabled { opacity: .45; cursor: default }
+.paper { overflow: auto; max-height: 68dvh; border-top: 1px solid var(--line) }
+.paper img { margin: 0 auto; width: 100%; border-radius: 0 }
+.paper.zoom img { max-width: none; width: max(145%, 58rem) }
+.reader-source { margin: 0; padding: .75rem .9rem; border-top: 1px solid var(--line) }

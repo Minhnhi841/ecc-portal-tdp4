@@ -55,3 +55,31 @@ for (const toggle of document.querySelectorAll('.menu')) {
   });
   window.addEventListener('pageshow', close);
 }
+
+for (const reader of document.querySelectorAll('.reader')) {
+  const paper = reader.querySelector('.paper');
+  const controls = reader.querySelector('.reader-tools');
+  const select = controls.querySelector('select');
+  const zoom = controls.querySelector('[data-zoom]');
+  const steps = controls.querySelectorAll('[data-step]');
+  function show(index) {
+    [...paper.children].forEach((img, i) => img.hidden = i !== index);
+    if (select) select.selectedIndex = index;
+    for (const button of steps) button.disabled = !paper.children[index + Number(button.dataset.step)];
+    paper.scrollTo(0, 0);
+  }
+  for (const button of steps) {
+    button.addEventListener('click', () => {
+      show(select.selectedIndex + Number(button.dataset.step));
+      if (button.disabled) select.focus();
+    });
+  }
+  if (select) select.onchange = () => show(select.selectedIndex);
+  zoom.onclick = () => {
+    const enlarged = paper.classList.toggle('zoom');
+    zoom.setAttribute('aria-pressed', String(enlarged));
+    paper.scrollTo(0, 0);
+  };
+  show(0);
+  controls.hidden = false;
+}

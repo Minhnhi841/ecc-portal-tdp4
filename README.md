@@ -33,3 +33,8 @@ Xem [quy trình nhận, duyệt và đưa bài lên V2](docs/EDITORIAL.md).
 Menu TDP4 hỗ trợ nhập một phản hồi vào tab duyệt, biên tập, duyệt ảnh đính kèm và xác nhận ghi bài vào nhánh `v2` của kho riêng và gỡ bài. Xem [cách cài đặt và thử Apps Script](integrations/editorial/README.md).
 
 Nhánh V2 trong kho riêng giữ bài ra quân dạng chữ. Bộ ảnh ra quân còn chờ rà quyền sử dụng và nằm trong bản xem thử trên Mac.
+
+### Giao diện bản 4621 (18/12/2026)
+- Trang chủ có ảnh thu nhỏ và tóm tắt cho tin tức lẫn hoạt động khu dân cư.
+- Bài cuộc thi chuyển đổi số của phường Thành Nhất có áp phích và trình xem quyết định, thể lệ ngay trên trang.
+- Nhánh `v2` là mã nguồn riêng tư, không phải bản phát hành. Ảnh ra quân chưa xác nhận quyền phổ biến tiếp tục chỉ lưu trên bản nội bộ Mac.

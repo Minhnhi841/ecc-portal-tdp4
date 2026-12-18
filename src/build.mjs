@@ -52,6 +52,10 @@ async function collection(name){
   check(slug.test(p.slug)&&p.slug===f.slice(0,-5),'Slug phải khớp tên tệp');
   check(['draft','published','archived'].includes(p.status),'Trạng thái bài viết không hợp lệ');date(p.publishedAt);str(p.category,90);str(p.body,40000);
   if(p.sourceUrl){p.sourceUrl=https(p.sourceUrl);str(p.sourceName,140);}
+  if(p.additionalSources !== undefined){
+   check(Array.isArray(p.additionalSources),'Danh sách nguồn bổ sung không hợp lệ');
+   p.additionalSources = p.additionalSources.map(({name,url})=>({name:str(name,140),url:https(url)}));
+  }
   if(p.status!=='published'||date(p.publishedAt)>Date.now())continue;
   check(name!=='news'||Boolean(p.sourceUrl),'Tin tức cần nguồn công khai');
   await register(p.cover,p.coverAlt);
@@ -62,6 +66,16 @@ async function collection(name){
     check([g.width,g.height].every(n=>Number.isInteger(n)&&n>0&&n<=10000),'Kích thước ảnh album không hợp lệ');
    }
    await register(g.path,g.alt);
+  }
+  if(p.documents!==undefined){
+   check(Array.isArray(p.documents)&&name==='news','Văn bản chỉ dành cho tin tức');
+   for(const doc of p.documents){
+    check(doc && typeof doc==='object','Văn bản không hợp lệ');
+    str(doc.title,160);
+    if(doc.sourceUrl)doc.sourceUrl=https(doc.sourceUrl);
+    check(Array.isArray(doc.pages)&&doc.pages.length>0,'Văn bản thiếu trang');
+    for(const file of doc.pages){str(file,220);await register(file,doc.title);}
+   }
   }
   p.route=(name==='news'?'/tin-tuc/':'/hoat-dong/')+p.slug+'/';list.push(p);
  }
@@ -91,14 +105,28 @@ function listing(channel, home=false){
  const heading=home?'h3':'h2';
  if(!posts.length)return empty(channel.blank);
  return posts.map(p=>{
-   const preview=p.cover ? {path:p.cover,alt:p.coverAlt} : p.gallery?.[0];
-   return `<article class="post">
-   ${preview ? pic(preview.path,preview.alt,'lazy',preview.width,preview.height) : ''}
-   <div class="meta">${esc(p.category)} · ${dateText(p)}</div>
-   <${heading}><a href="${p.route}">${esc(p.title)}</a></${heading}>
+   const image=p.cover||p.gallery?.[0]?.path||p.documents?.[0]?.pages[0]||config.heroImage||'portal-default.jpg';
+   return `<article class="brief">
+   ${pic(image,'')}
+   <div class="brief-info"><div class="meta">${esc(p.category)} · ${dateText(p)}</div>
+   <${heading}><a href="${p.route}">${esc(p.title)}</a></${heading}></div>
    <p>${esc(p.summary)}</p>
  </article>`;
  }).join('');
+}
+function reader({title,pages,sourceUrl}){
+ return `<details class="reader" open>
+ <summary>${esc(title)} (${pages.length} trang)</summary>
+ <div class="reader-tools" hidden>
+ ${pages.length>1?`<button type="button" data-step="-1" aria-label="Trang trước">‹</button>
+ <label>Trang <select>${pages.map((_,i)=>`<option>${i+1}</option>`).join('')}</select> / ${pages.length}</label>
+ <button type="button" data-step="1" aria-label="Trang sau">›</button>`:''}
+ <button type="button" data-zoom aria-pressed="false">Phóng to</button></div>
+ <div class="paper" tabindex="0" role="region" aria-label="${esc(title)}">
+ ${pages.map((file,i)=>pic(file,title+' – trang '+(i+1),'lazy',1406,1988)).join('')}
+ </div>
+ ${sourceUrl ? `<p class="reader-source"><a href="${esc(sourceUrl)}">Mở PDF gốc: ${esc(title)}</a></p>` : ''}
+ </details>`;
 }
 function activityListing(channel){
  if(!channel.items.length)return empty(channel.blank);
@@ -187,11 +215,15 @@ for(const channel of channels){
  await write(url,label,page(label,activityPage?activityListing(channel):listing(channel),'Trang chủ','/',activityPage?'activity-index':''));
  for(const p of items){
    const gallery=(p.gallery??[]).map(g=>`<figure>${pic(g.path,g.alt,'lazy',g.width,g.height)}${g.caption?`<figcaption>${esc(g.caption)}</figcaption>`:''}</figure>`).join('');
-   const source=p.sourceUrl?`<p>Nguồn: <a href="${esc(p.sourceUrl)}">${esc(p.sourceName)}</a></p>`:'';
+   const sources = p.sourceUrl ? [{name:p.sourceName,url:p.sourceUrl}, ...(p.additionalSources ?? [])] : [];
+   const source = sources.length
+     ? `<p>Nguồn: ${sources.map(({name,url})=>`<a href="${esc(url)}">${esc(name)}</a>`).join(' · ')}</p>`
+     : '';
    await write(p.route,p.title,page(p.title,`<article class="prose">
     <div class="meta">${esc(p.category)} · ${dateText(p)}</div>
     <p><strong>${esc(p.summary)}</strong></p>
-    ${pic(p.cover,p.coverAlt,'eager')}${plain(p.body)}${gallery}${source}
+    ${pic(p.cover,p.coverAlt,'eager')}${plain(p.body)}${gallery}
+    ${(p.documents??[]).map(reader).join('')}${source}
    </article>`,label,url));
  }
 }
@@ -219,6 +251,7 @@ await write('/chinh-sach-rieng-tu/','Quyền riêng tư',page('Quyền riêng t�
   ? '<p>Biểu mẫu ở mục Góp ý – Phản ánh do Google Forms cung cấp. Khi gửi biểu mẫu, thông tin được chuyển trực tiếp đến Google Forms. Website không lưu câu trả lời.</p><p>Website không gửi tin nhắn đến bot.</p>'
   : '<p>Bản xem trước không nhận góp ý, không gửi tin nhắn đến bot và không sử dụng công cụ theo dõi.</p>'));
 await write('/404.html','Không tìm thấy trang',page('Không tìm thấy trang','<p>Địa chỉ có thể đã thay đổi.</p>','Về trang chủ'));
+await fs.copyFile('src/portal-default.jpg',path.join(next,'portal-default.jpg'));
 for(const f of ['portal.css','portal.js'])await fs.copyFile('src/'+f,path.join(next,f));
 for(const f of media){await fs.mkdir(path.join(next,'media'),{recursive:true});await fs.copyFile(f,path.join(next,f));}
 await fs.rm('dist',{recursive:true,force:true});await fs.rename(next,'dist');
