@@ -23,115 +23,66 @@
   <div id="body"></div>
   <div id="photos"></div>
   <p id="message" role="status" aria-live="polite"></p>
-  <button id="confirm" disabled></button>
-  <button id="download" type="button" hidden>Tải gói xem thử</button>
+
+  <button id="download" type="button">Tải gói xem thử</button>
   <button id="close" type="button">Đóng</button>
 <script>
 const review = JSON.parse(<?!= JSON.stringify(JSON.stringify(data)).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029') ?>);
 const byId = id => document.getElementById(id);
 const message = byId('message');
-const confirm = byId('confirm');
-const photos = [];
+
+
 byId('title').textContent = review.title;
 byId('category').textContent = [review.category, review.source].filter(Boolean).join(' · ');
 byId('summary').textContent = review.summary;
 byId('body').textContent = review.body;
-confirm.textContent = review.writing ? 'Ghi bài vào GitHub' : 'Chạy thử bài và ảnh';
 byId('close').onclick = () => google.script.host.close();
-
-function call(action, ...args) {
-  return new Promise((resolve, reject) =>
-    google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[action](...args));
-}
-
-function setReady() {
-  confirm.disabled = review.count > 0 && !photos.some(photo => photo.checkbox.checked);
-}
-
-async function loadPhotos() {
-  message.textContent = review.count ? 'Đang tải ảnh từ Drive…' : 'Bản gửi này không kèm ảnh.';
-  let failures = 0;
-  for (let index = 0; index < review.count; index++) {
-    const card = document.createElement('article');
-    byId('photos').append(card);
-    try {
-      const {type, data} = await call('tdp4LoadEditorialPhoto', review.row, review.revision, index);
-      const photo = new Image();
-      photo.alt = 'Ảnh gửi số ' + (index + 1);
-      photo.src = 'data:' + type + ';base64,' + data;
-      await photo.decode();
-      const preview = toJpeg(photo);
-      photo.src = 'data:image/jpeg;base64,' + preview;
-      const checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
-      checkbox.checked = true;
-      checkbox.onchange = setReady;
-      const label = document.createElement('label');
-      label.append(checkbox, ' Chọn ảnh ' + (index + 1));
-      const alt = document.createElement('input');
-      alt.type = 'text';
-      alt.maxLength = 300;
-      alt.placeholder = 'Mô tả ảnh';
-      alt.setAttribute('aria-label', 'Mô tả ảnh ' + (index + 1));
-      card.append(photo, label, alt);
-      photos.push({index, checkbox, alt, data: preview});
-    } catch (error) {
-      failures++;
-      card.textContent = 'Ảnh ' + (index + 1) + ' không dùng được. ' + (error.message || '');
-    }
+const selected = [];
+review.initialPhotos.forEach((item,index) => {
+  const card = document.createElement('article');
+  const label = document.createElement('strong');
+  label.textContent = 'Ảnh ' + (index+1);
+  card.append(label);
+  if (item.error) card.append(document.createElement('br'), item.error);
+  else {
+    const img = new Image();
+    img.src = 'data:image/jpeg;base64,' + item.data;
+    img.alt = label.textContent;
+    card.append(img);
+    selected.push({index, data:item.data, alt:''});
   }
-  if (review.count) {
-    message.textContent = failures ? 'Có ' + failures + ' ảnh lỗi. Chỉ ảnh tải thành công mới được chọn.'
-      : 'Bỏ chọn ảnh muốn loại. Ảnh được chọn đầu tiên sẽ làm ảnh đại diện.';
-  }
-  setReady();
-}
-
-function toJpeg(source) {
-  let factor = Math.min(1, review.maximumEdge / Math.max(source.naturalWidth, source.naturalHeight));
-  const canvas = document.createElement('canvas');
-  const context = canvas.getContext('2d');
-  for (let attempt = 0; attempt < 6; attempt++) {
-    canvas.width = Math.max(1, Math.round(source.naturalWidth * factor));
-    canvas.height = Math.max(1, Math.round(source.naturalHeight * factor));
-    context.fillStyle = '#fff';
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(source, 0, 0, canvas.width, canvas.height);
-    const encoded = canvas.toDataURL('image/jpeg', 0.86).split(',')[1];
-    const bytes = encoded.length * 3 / 4 - (encoded.match(/=*$/)[0].length);
-    if (bytes <= review.maximumBytes) return encoded;
-    factor *= 0.8;
-  }
-  throw Error('Không thể nén ảnh xuống 1 MB.');
-}
-
-confirm.onclick = async () => {
-  confirm.disabled = true;
-  byId('close').disabled = true;
-  message.textContent = 'Đang xử lý…';
+  byId('photos').append(card);
+});
+message.textContent = 'Đóng cửa sổ rồi chọn TDP4 → Duyệt và đăng trên dòng này.';
+byId('download').disabled = selected.length !== review.count;
+byId('download').onclick = async () => {
   try {
-    const selected = photos.filter(photo => photo.checkbox.checked)
-      .map(photo => ({index: photo.index, data: photo.data, alt: photo.alt.value}));
-    const result = await call('tdp4SubmitEditorial', review.row, review.revision, review.writing, selected);
-    message.textContent = result.message;
-    if (result.preview) {
-      const url = URL.createObjectURL(new Blob([JSON.stringify(result.preview)], {type: 'application/json'}));
-      const download = byId('download');
-      download.hidden = false;
-      download.onclick = () => {
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = result.preview.article.slug + '-tdp4-preview.json';
-        link.click();
-      };
-    }
-  } catch (error) {
-    message.textContent = (error.message || 'Không thể xử lý bài.') + ' Mở lại cửa sổ để thử lại.';
-  } finally {
-    byId('close').disabled = false;
-  }
+    const {preview} = await offlinePreview(selected);
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(preview)],{type:'application/json'}));
+    link.download = preview.article.slug + '-tdp4-preview.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),15000);
+  } catch (_) {message.textContent = 'Không thể tải gói xem thử.';}
 };
-loadPhotos();
+async function offlinePreview(selected) {
+  const article = {...review.article};
+  const images = [];
+  for (const item of selected) {
+    const bytes = Uint8Array.from(atob(item.data), c => c.charCodeAt(0));
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+    const img = new Image();
+    img.src = 'data:image/jpeg;base64,' + item.data;
+    await img.decode();
+    images.push({path: 'media/' + article.slug + '-' + hash + '.jpg', base64: item.data,
+      width: img.naturalWidth, height: img.naturalHeight, alt: item.alt.trim()});
+  }
+  if (images.length) article.gallery = images.map(({path, width, height, alt}, i) =>
+    ({path, width, height, alt: alt || article.title + ' · ảnh ' + (i + 1)}));
+  return {preview: {collection: review.collection, article, images}};
+}
+
 </script>
 </body>
 </html>

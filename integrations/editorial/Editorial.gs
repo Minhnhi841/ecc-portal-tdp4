@@ -18,8 +18,10 @@ function addTdp4EditorialMenu() {
   SpreadsheetApp.getUi().createMenu('TDP4')
     .addItem('Khởi tạo tab Duyệt bài', 'setupTdp4Editorial')
     .addItem('Đưa bản gửi vào duyệt', 'importTdp4EditorialResponse')
+    .addItem('Kiểm tra lại bản gửi', 'tdp4RetryEditorialIntake')
     .addSeparator()
     .addItem('Duyệt và đăng', 'publishTdp4Activity')
+    .addItem('Xem trước bài và ảnh', 'previewTdp4Activity')
     .addItem('Gỡ bài khỏi website', 'archiveTdp4Activity')
     .addToUi();
 }
@@ -42,7 +44,26 @@ function setupTdp4Editorial() {
 }
 
 function importTdp4EditorialResponse() {
-  tdp4EditorialAction_(() => tdp4WithEditorialLock_(() => {
+  tdp4EditorialAction_(() => {
+    const book = SpreadsheetApp.getActiveSpreadsheet();
+    const source = tdp4ResponseSheet_(book);
+    const row = tdp4SelectedEditorialRow_(source).getRow();
+    const headers = source.getRange(1, 1, 1, source.getLastColumn()).getDisplayValues()[0];
+    const category = headers.indexOf(TDP4_P1.categoryQuestion);
+    const link = headers.indexOf(TDP4_P1.sourceQuestion);
+    if ((category >= 0 && source.getRange(row, category + 1).getValue()) ||
+        (link >= 0 && source.getRange(row, link + 1).getValue())) {
+      const draft = tdp4P1Intake_(source, row);
+      book.setActiveSheet(draft.sheet);
+      draft.sheet.setActiveRange(draft.sheet.getRange(draft.row, 3));
+      return;
+    }
+    tdp4ImportLegacyEditorialResponse_();
+  });
+}
+
+function tdp4ImportLegacyEditorialResponse_() {
+  tdp4WithEditorialLock_(() => {
     const book = SpreadsheetApp.getActiveSpreadsheet();
     const source = tdp4ResponseSheet_(book);
     const range = tdp4SelectedEditorialRow_(source);
@@ -71,23 +92,97 @@ function importTdp4EditorialResponse() {
     tdp4SetPhotoCell_(review, row, photos);
     book.setActiveSheet(review);
     review.setActiveRange(review.getRange(row, 3));
-  }));
+  });
 }
 
 function publishTdp4Activity() {
   tdp4EditorialAction_(() => {
+    const book = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = tdp4ReviewSheet_(book, false);
+    const row = tdp4SelectedEditorialRow_(sheet).getRow();
+    const record = tdp4ReadEditorialRow_(sheet, row);
+    tdp4P1CheckReady_(record);
+    const revision = tdp4Revision_(record);
+    const article = tdp4EditorialArticle_(record, tdp4PublishedAt_(record));
+    const ui = SpreadsheetApp.getUi();
+    const writing = tdp4Writing_();
+    const heading = writing ? 'Xác nhận đăng bài' : 'Chạy thử bài';
+    const note = article.title + '\n' + article.category + ' · ' + record.photos.length + ' ảnh\n\n' + article.summary;
+    let choices = [];
+    if (record.photos.length) {
+      const answer = ui.prompt(heading, note + '\n\nĐể trống và nhấn OK để dùng tất cả ảnh. Muốn chọn riêng, nhập số ảnh theo thứ tự, ví dụ 2,1. Ảnh đầu làm ảnh bìa.', ui.ButtonSet.OK_CANCEL);
+      if (answer.getSelectedButton() !== ui.Button.OK) return;
+      const input = answer.getResponseText().trim();
+      choices = input ? input.split(/[,;]/).map(v => {
+        const m = /^([1-5])(?:\s*[-:]\s*(.{1,300}))?$/.exec(v.trim());
+        if (!m || +m[1] > record.photos.length) throw Error('Số ảnh không hợp lệ. Hãy chọn lại.');
+        return {index: +m[1] - 1, alt: m[2] || ''};
+      }) : record.photos.map((_, index) => ({index, alt:''}));
+      if (new Set(choices.map(c => c.index)).size !== choices.length) throw Error('Mỗi ảnh chỉ chọn một lần.');
+    } else if (ui.alert(heading, note, ui.ButtonSet.OK_CANCEL) !== ui.Button.OK) return;
+    tdp4CheckReview_(sheet, row, revision, writing);
+    book.toast('Đang xử lý bài và ảnh…', 'TDP4', 15);
+    const items = choices.map(c => ({...c, data: record.note === TDP4_P1.ready ?
+      tdp4P1Photo_(record.photos[c.index], c.index, record.key) :
+      tdp4MenuPhoto_(record.photos[c.index], c.index)}));
+    const result = tdp4SubmitEditorial(row, revision, writing, items);
+    book.toast(result.message, 'TDP4', 8);
+  });
+}
+
+function tdp4MenuPhoto_(id, index) {
+  const file = tdp4FormFile_(id, index);
+  const max = TDP4_EDITORIAL.maximumPhotoBytes;
+  function jpeg(blob) {
+    if (!blob) return null;
+    const bytes = (blob.getContentType() === 'image/jpeg' ? blob : blob.getAs('image/jpeg')).getBytes();
+    if (bytes.length > max) return null;
+    return Utilities.base64Encode(tdp4CleanJpeg_(bytes).bytes);
+  }
+  if (file.getSize() <= max) {
+    try { const data = jpeg(file.getBlob()); if (data) return data; } catch (_) {}
+  }
+  try {
+    const metadata = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?fields=thumbnailLink', {
+      headers: {Authorization: 'Bearer ' + ScriptApp.getOAuthToken()}, muteHttpExceptions:true, followRedirects:false
+    });
+    const url = JSON.parse(metadata.getContentText()).thumbnailLink;
+    if (/^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\//i.test(url) && /=s\d+$/.test(url)) {
+      for (const size of [1600,1200,900]) {
+        const response = UrlFetchApp.fetch(url.replace(/=s\d+$/, '=s' + size), {muteHttpExceptions:true, followRedirects:false});
+        if (response.getResponseCode() !== 200) break;
+        try { const data = jpeg(response.getBlob()); if (data) return data; } catch (_) {}
+      }
+    }
+  } catch (_) {}
+  throw Error('Ảnh ' + (index + 1) + ' chưa chuyển được sang JPEG. Hãy dùng JPEG tối đa 1600 px và 1 MB hoặc chọn ảnh khác.');
+}
+
+function previewTdp4Activity() {
+  tdp4EditorialAction_(() => {
     const sheet = tdp4ReviewSheet_(SpreadsheetApp.getActiveSpreadsheet(), false);
     const row = tdp4SelectedEditorialRow_(sheet).getRow();
     const record = tdp4ReadEditorialRow_(sheet, row);
-    tdp4EditorialArticle_(record, tdp4PublishedAt_(record));
+    const article = tdp4EditorialArticle_(record, tdp4PublishedAt_(record));
     const dialog = HtmlService.createTemplateFromFile('ReviewPhotos');
+    const initialPhotos = record.photos.map((id, index) => {
+      try {
+        const jpeg = record.note === TDP4_P1.ready ?
+          tdp4P1Photo_(id, index, record.key) : tdp4MenuPhoto_(id, index);
+        const photo = {type:'image/jpeg', data:jpeg};
+        return photo;
+      } catch (error) {
+        return {error: /^Ảnh /.test(error.message) ? error.message : 'Không đọc được tệp. Kiểm tra quyền Drive của tài khoản quản trị.'};
+      }
+    });
     dialog.data = {
+      initialPhotos, article, collection: tdp4Collection_(record),
       row, revision: tdp4Revision_(record), title: record.title, summary: record.summary,
       category: record.category || TDP4_EDITORIAL.category, source: record.source,
       body: record.body, count: record.photos.length, maximumEdge: TDP4_EDITORIAL.maximumPhotoEdge,
       maximumBytes: TDP4_EDITORIAL.maximumPhotoBytes, writing: tdp4Writing_()
     };
-    SpreadsheetApp.getUi().showModalDialog(dialog.evaluate().setWidth(720).setHeight(640), 'Duyệt bài hoạt động');
+    SpreadsheetApp.getUi().showModalDialog(dialog.evaluate().setWidth(720).setHeight(640), 'Xem trước bài và ảnh');
   });
 }
 
@@ -425,6 +520,10 @@ function tdp4LoadEditorialPhoto(row, revision, index) {
   const record = tdp4CheckReview_(sheet, row, revision);
   const id = Number.isInteger(index) && record.photos[index];
   if (!id) throw Error('Không tìm thấy ảnh đã chọn.');
+  return tdp4ReadFormPhoto_(id, index, Infinity);
+}
+
+function tdp4FormFile_(id, index) {
   const file = DriveApp.getFileById(id);
   const parents = file.getParents();
   let accepted = false;
@@ -437,6 +536,13 @@ function tdp4LoadEditorialPhoto(row, revision, index) {
       file.getSize() > TDP4_EDITORIAL.maximumUploadBytes) {
     throw Error('Ảnh ' + (index + 1) + ' sai định dạng hoặc vượt 10 MB.');
   }
+  return file;
+}
+
+function tdp4ReadFormPhoto_(id, index, remaining) {
+  const file = tdp4FormFile_(id, index);
+  const type = file.getMimeType();
+  if (4 * Math.ceil(file.getSize() / 3) > remaining) return null;
   return {type, data: Utilities.base64Encode(file.getBlob().getBytes())};
 }
 
@@ -444,6 +550,7 @@ function tdp4SubmitEditorial(row, revision, writing, selected) {
   return tdp4WithEditorialLock_(() => {
     const sheet = tdp4ReviewSheet_(SpreadsheetApp.getActiveSpreadsheet(), false);
     const record = tdp4CheckReview_(sheet, row, revision, writing);
+    tdp4P1CheckReady_(record);
     if (!Array.isArray(selected) || selected.length > record.photos.length ||
         (record.photos.length && !selected.length)) {
       throw Error('Chọn ít nhất một ảnh hợp lệ trong bản gửi có ảnh.');

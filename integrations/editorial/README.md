@@ -1,18 +1,17 @@
-# Duyệt bài hoạt động trong Google Sheets
+# Duyệt bài trong Google Sheets
 
-Sheet **Phê duyệt bài hoạt động website** nhận Form vào tab **Form Responses 1**. Minh chọn dòng trong tab này rồi chọn **TDP4 → Đưa bản gửi vào duyệt**. Tab **Duyệt bài** mở tại đúng bài. Chỉnh tiêu đề, tóm tắt và nội dung ở cột C–E. Chọn **TDP4 → Duyệt và đăng** và xác nhận. Cột F–J hiển thị trạng thái, giờ đăng dự kiến, mã tệp, liên kết commit (nếu có) và kết quả. Có thể dùng menu này cho cả phản hồi cũ và mới. Form, email báo phản hồi mới và phản hồi gốc vẫn dùng quy trình hiện có.
+Form gửi Hoạt động khu dân cư và Tin tức vào tab **Form Responses 1**. Người gửi chọn chuyên mục, điền tiêu đề và nội dung, rồi đính kèm tối đa 5 ảnh nếu cần. Với Tin tức, dán nguồn công khai HTTPS để người duyệt đối chiếu.
 
-Form lưu tối đa 5 ảnh mỗi bản gửi trong thư mục Drive nội bộ. Tab **Duyệt bài** giữ liên kết ở cột K. Trong **TDP4 → Duyệt và đăng**, kiểm tra ảnh, bỏ chọn ảnh cần loại và nhập mô tả ảnh nếu có. Ảnh được chọn đầu tiên sẽ hiện trên thẻ bài. Ảnh đã chọn hiện trong album bài chi tiết. Trình duyệt chuyển ảnh sang JPEG với cạnh dài tối đa 1600 px và dung lượng tối đa 1 MB. Ảnh gửi lên GitHub đã bỏ metadata riêng tư. Tệp gốc và liên kết Drive nằm trong luồng duyệt nội bộ.
+Khi được cài và cấp quyền, trigger P1 tự đưa mỗi bản gửi vào tab **Duyệt bài**. Cột **Kết quả** báo tiến độ kiểm tra. Nếu cần sửa, kiểm tra nội dung và ảnh, chọn dòng rồi dùng **TDP4 → Kiểm tra lại bản gửi**. Nếu trigger chưa bật, chọn bản gửi trong **Form Responses 1** và dùng **TDP4 → Đưa bản gửi vào duyệt**. Các phản hồi cũ vẫn dùng được menu nhập tay.
 
-Bài chữ cũ vẫn duyệt được. Lệnh **Khởi tạo tab Duyệt bài** thêm cột K và bổ sung ảnh cho các dòng cũ khớp bản gửi gốc. Nếu ảnh mới chưa xuất hiện ở cột K, chọn lại phản hồi và dùng **Đưa bản gửi vào duyệt**.
+P1 đọc ảnh từ thư mục nhận tệp của Form trong Drive, kiểm tra định dạng và giới hạn, rồi ưu tiên tạo JPEG sạch tối đa 1600 px cạnh dài và 1 MB. Bản tối ưu có thể lưu tạm trong bộ nhớ đệm riêng của project trong 30 phút. Nếu bộ nhớ đệm hết hạn, menu duyệt xử lý lại từ ảnh gốc. Liên kết gốc nằm trong Sheet nội bộ. Quản trị viên xem trước và quyết định **Duyệt và đăng** qua menu, với xác nhận riêng. Tin tức cần nguồn HTTPS đã được quản trị viên đối chiếu. Chỉ người có quyền quyết định công bố mới được chỉnh sửa Sheet và script gắn với Sheet.
 
-Cán bộ có quyền trả lời Form. Chỉ cấp quyền sửa Sheet cho người quản trị được phép đăng và quản lý thông tin xác thực vì quyền này cũng cho phép sửa script gắn với Sheet.
+## Cài đặt và thử riêng tư
 
-## Cài đặt và thử
-
-1. Trong Sheet mở **Extensions → Apps Script**. Thêm `Editorial.gs` và tệp HTML `ReviewPhotos`. Với project riêng cho bảng này, dùng manifest đi kèm. Nếu project đã có `onOpen`, gọi `addTdp4EditorialMenu()` trong hàm hiện có và giữ phạm vi quyền mà project đang dùng.
-2. Mở lại Sheet trên máy tính và chọn **TDP4 → Khởi tạo tab Duyệt bài**. Chấp thuận quyền đọc Drive mà Google hiển thị để script đọc được ảnh trong thư mục nhận tệp của Form. Gửi một phản hồi giả rồi dùng menu để đưa vào duyệt. Chọn lại cùng phản hồi sẽ mở bản duyệt hiện có. Chế độ mặc định duyệt và kiểm tra ảnh, rồi ghi kết quả thử trong Sheet.
-3. Khi muốn cho phép ghi vào nhánh `v2`, chủ kho lưu token GitHub trong **Script properties** với tên `TDP4_GITHUB_TOKEN`. Giới hạn token ở kho riêng `Minhnhi841/ecc-portal-tdp4` và quyền **Contents: Read and write**. Đặt `TDP4_EDITORIAL_MODE=WRITE` sau khi đã xác nhận nhánh đích. Kiểm tra một bài giả, bấm lại, sửa rồi duyệt lại, và gỡ qua menu. Theo dõi SHA và liên kết commit ngay trong Sheet.
+1. Mở đúng Apps Script gắn với Sheet. Ở project đang vận hành, tệp `Code.gs` tương ứng với `Editorial.gs` trong kho. Thêm `IntakeP1.gs` và đối chiếu mã HEAD trước khi cập nhật. Dùng `ReviewPhotos.html` và manifest đã xác minh cùng phiên bản. P1 không thêm OAuth scope vào manifest.
+2. Kiểm cột nguồn và chuyên mục trong dòng tiêu đề Form. Tên lần lượt là **Liên kết nguồn tin (HTTPS)** và **Chuyên mục**. Giữ ba câu hỏi gốc **Tên hoạt động**, **Nội dung đăng tải**, **Hình ảnh hoạt động** và cột **Timestamp**. Trong Apps Script, chủ Sheet thêm đúng một trigger **Head → From spreadsheet → On form submit** cho hàm `tdp4OnEditorialFormSubmit`. Chủ Sheet tự xử lý màn hình xác thực của Google nếu hiện.
+3. Chạy `npm test` và `node --test integrations/editorial/editorial.test.cjs` trong bản sao cô lập. Bộ ca P1 có dữ liệu tổng hợp nằm trong workspace nội bộ. Khi thử qua Form thật, dùng phản hồi tổng hợp và kiểm tra **Chờ duyệt** và cột **Kết quả** trước khi đánh giá ảnh. Kiểm tra SHA nhánh và trạng thái website trước và sau để xác nhận bước tiếp nhận chưa đăng bài.
+4. Để tắt tiếp nhận tự động, xóa riêng trigger `tdp4OnEditorialFormSubmit` trong danh sách **Triggers**. Menu nhập tay tiếp tục dùng được.
 
 Script ghi nội dung và ảnh đã chọn trong cùng một commit, giữ nguyên đường dẫn khi sửa, đối chiếu SHA trước khi ghi đè và nhận lại tệp đã ghi nếu phản hồi GitHub lần đầu bị gián đoạn. Nếu báo tệp thay đổi, đối chiếu phiên bản hiện tại trên GitHub trước khi xử lý. Chọn **Gỡ bài khỏi website** sẽ ghi `archived`, và bài biến mất khỏi bản dựng tiếp theo. Trạng thái **Đã ghi GitHub** chỉ xác nhận phiên bản đã có trong kho. Việc triển khai và kiểm tra URL diễn ra ở bước riêng sau khi có hosting. Có thể dừng ghi bằng cách bỏ `TDP4_EDITORIAL_MODE` hoặc thu hồi token.
 
@@ -22,8 +21,8 @@ Script ghi nội dung và ảnh đã chọn trong cùng một commit, giữ nguy
 
 ## Duyệt tin và xem bài trên máy
 
-- Trong tab **Duyệt bài**, để trống **Chuyên mục** cho bài hoạt động. Với tin, điền **Tin tức** và dán URL HTTPS vào **Nguồn tin đã xác minh (HTTPS)** sau khi đã mở nguồn và đối chiếu nội dung. Giữ chuyên mục khi sửa bài đã ghi.
-- Ở chế độ chạy thử, chọn **Tải gói xem thử** sau khi duyệt. Người vận hành dùng lệnh dưới đây trong thư mục V2, rồi mở `http://127.0.0.1:4622/` bằng Brave. Có thể truyền nhiều gói vào cùng lệnh. Dừng bằng Ctrl+C để bỏ bản dựng tạm.
+- Các bài cũ để trống **Chuyên mục** được hiểu là hoạt động. Giữ chuyên mục khi sửa bài đã ghi. Với tin, mở nguồn HTTPS trong cột M và đối chiếu nội dung trước khi xác nhận đăng.
+- Dùng **TDP4 → Xem trước bài và ảnh** để xem ngay trong Sheet. Nếu đã có gói JSON được duyệt từ luồng cũ, chạy lệnh dưới đây trong thư mục V2, rồi mở `http://127.0.0.1:4622/` bằng Brave. Có thể truyền nhiều gói vào cùng lệnh. Dừng bằng Ctrl+C để bỏ bản dựng tạm.
 - **Chạy thử đạt** xác nhận nội dung và ảnh đã qua kiểm tra. **Đã ghi GitHub** xác nhận commit trên nhánh v2. Kiểm tra URL của bài trên đúng bản triển khai trước khi báo bài đã xuất hiện.
 
 ```sh
