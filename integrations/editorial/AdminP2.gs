@@ -8,7 +8,7 @@ const TDP4_ADMIN = {
 function doGet() {
   try {
     tdp4RequireAdmin_();
-    return HtmlService.createHtmlOutputFromFile('AdminP2').setTitle('Quản trị bài TDP4')
+    return HtmlService.createHtmlOutputFromFile('AdminP2View').setTitle('Quản trị bài TDP4')
       .addMetaTag('viewport', 'width=device-width, initial-scale=1');
   } catch (_) {
     return HtmlService.createHtmlOutput('<!doctype html><html lang="vi"><title>Quản trị bài TDP4</title><p>' +

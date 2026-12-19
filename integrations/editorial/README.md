@@ -43,7 +43,7 @@ Dừng bản xem thử tạm bằng Ctrl+C. Đối với bài đã ghi GitHub, d
 
 ### Kích hoạt riêng tư
 
-P2 trong kho là bản chờ kích hoạt. Giữ manifest và trigger P1 đang chạy cho tới khi chủ tài khoản có mặt để xử lý xác thực của Google. Cài đồng bộ `Code.gs` (từ `Editorial.gs`), `IntakeP1.gs`, `AdminP2.gs`, HTML `AdminP2` và manifest. `ReviewPhotos.html` của P1 dùng tiếp. So sánh HEAD với mốc đã nghiệm thu để giữ các thay đổi sau đó.
+P2 trong kho là bản chờ kích hoạt. Giữ manifest và trigger P1 đang chạy cho tới khi chủ tài khoản có mặt để xử lý xác thực của Google. Cài đồng bộ `Code.gs` (từ `Editorial.gs`), `IntakeP1.gs`, `AdminP2.gs`, HTML `AdminP2View` và manifest. `ReviewPhotos.html` của P1 dùng tiếp. So sánh HEAD với mốc đã nghiệm thu để giữ các thay đổi sau đó.
 
 1. Điền `TDP4_ADMIN_EMAIL` bằng email chủ dự án đã xác minh và `TDP4_ADMIN_SHEET_ID` bằng ID bảng biên tập đã gắn. Giữ `TDP4_ADMIN_WEB_WRITE` trống lúc kiểm. Các chế độ của menu Sheet dùng cấu hình hiện có.
 2. Chủ tài khoản xem xét hai quyền P2 cần bổ sung. `spreadsheets` thay `spreadsheets.currentonly` vì Web App mở bảng theo ID. `userinfo.email` cho phép kiểm email phiên đăng nhập. Nếu chủ tài khoản từ chối hoặc Google chặn xác thực, quay lại mốc P1 ngay và kiểm trigger P1. [Giới hạn script gắn với bảng](https://developers.google.com/apps-script/guides/bound), [Quyền của openById](https://developers.google.com/apps-script/reference/spreadsheet/spreadsheet-app#openById(String)), [Quyền Session](https://developers.google.com/apps-script/reference/base/session)
