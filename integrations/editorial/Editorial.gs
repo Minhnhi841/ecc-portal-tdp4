@@ -366,7 +366,7 @@ function tdp4Hex_(bytes) {
   return bytes.map(byte => (byte & 255).toString(16).padStart(2, '0')).join('');
 }
 
-function tdp4SaveEditorial_(sheet, row, record, article, images, writing, guard) {
+function tdp4SaveEditorial_(sheet, row, record, article, images, writing, guard, beforeChange) {
   if (!writing) {
     const result = 'Chạy thử đạt · ' + images.length + ' ảnh · chưa ghi GitHub.';
     sheet.getRange(row, 10).setValue(result);
@@ -375,12 +375,12 @@ function tdp4SaveEditorial_(sheet, row, record, article, images, writing, guard)
   const token = PropertiesService.getScriptProperties().getProperty('TDP4_GITHUB_TOKEN');
   if (!token) throw Error('Thiếu TDP4_GITHUB_TOKEN trong Script properties.');
   const publishedAt = article ? article.publishedAt : record.publishedAt;
-  if (article && !record.publishedAt) {
+  if (!beforeChange && article && !record.publishedAt) {
     sheet.getRange(row, 7).setNumberFormat('@').setValue(publishedAt);
     SpreadsheetApp.flush();
   }
   try {
-    const result = tdp4WriteEditorial_(record, article, token, images);
+    const result = tdp4WriteEditorial_(record, article, token, images, beforeChange);
     if (guard && !guard(publishedAt)) {
       throw Error('Đã ghi GitHub. Dòng duyệt vừa thay đổi. Hãy đối chiếu trước khi thử lại.');
     }
@@ -389,14 +389,15 @@ function tdp4SaveEditorial_(sheet, row, record, article, images, writing, guard)
     sheet.getRange(row, 6, 1, 5).setNumberFormat('@').setValues([[
       state, publishedAt, result.fileSha, result.commitUrl, note
     ]]);
+    if (beforeChange) return {state, publishedAt, fileSha: result.fileSha, commitUrl: result.commitUrl, note};
     return state + '. ' + note;
   } catch (error) {
-    if (!guard || guard(publishedAt)) sheet.getRange(row, 10).setValue(error.message);
+    if (!beforeChange && (!guard || guard(publishedAt))) sheet.getRange(row, 10).setValue(error.message);
     throw error;
   }
 }
 
-function tdp4WriteEditorial_(record, article, token, images) {
+function tdp4WriteEditorial_(record, article, token, images, beforeChange) {
   const {repository, branch} = TDP4_EDITORIAL;
   const archive = !article;
   const base = '/repos/' + repository;
@@ -408,6 +409,9 @@ function tdp4WriteEditorial_(record, article, token, images) {
   const currentText = current && Utilities.newBlob(Utilities.base64Decode(current.content.replace(/\s/g, '')))
     .getDataAsString('UTF-8');
   const previousArticle = current && JSON.parse(currentText);
+  if (beforeChange && (archive ? current?.sha !== record.fileSha || previousArticle?.status !== 'published' : current)) {
+    throw Error('Tệp trên GitHub đã thay đổi. Hãy đối chiếu trước khi ghi lại.');
+  }
   if (archive) {
     if (!previousArticle || previousArticle.id !== record.slug) throw Error('Không tìm thấy bài cần gỡ trên GitHub.');
     article = Object.assign(previousArticle, {status: 'archived'});
@@ -422,8 +426,11 @@ function tdp4WriteEditorial_(record, article, token, images) {
   }
 
   const commit = tdp4GithubEditorial_('get', base + '/git/commits/' + head, token, null, [200]).body;
-  const blob = (content, encoding) => tdp4GithubEditorial_('post', base + '/git/blobs',
-    token, {content, encoding}, [201]).body.sha;
+  const change = (method, path, payload, status) => {
+    if (beforeChange) beforeChange();
+    return tdp4GithubEditorial_(method, base + path, token, payload, [status]).body;
+  };
+  const blob = (content, encoding) => change('post', '/git/blobs', {content, encoding}, 201).sha;
   const fileSha = blob(serialized, 'utf-8');
   const entry = (entryPath, sha) => ({path: entryPath, mode: '100644', type: 'blob', sha});
   const changes = [entry(path, fileSha)];
@@ -438,12 +445,11 @@ function tdp4WriteEditorial_(record, article, token, images) {
       changes.push(entry(image.path, blob(image.base64, 'base64')));
     }
   }
-  const updatedTree = tdp4GithubEditorial_('post', base + '/git/trees', token,
-    {base_tree: commit.tree.sha, tree: changes}, [201]).body;
-  const updatedCommit = tdp4GithubEditorial_('post', base + '/git/commits', token, {
+  const updatedTree = change('post', '/git/trees', {base_tree: commit.tree.sha, tree: changes}, 201);
+  const updatedCommit = change('post', '/git/commits', {
     message: (archive ? 'Gỡ bài ' : 'Cập nhật bài ') + record.slug, tree: updatedTree.sha, parents: [head]
-  }, [201]).body;
-  tdp4GithubEditorial_('patch', base + ref, token, {sha: updatedCommit.sha, force: false}, [200]);
+  }, 201);
+  change('patch', ref, {sha: updatedCommit.sha, force: false}, 200);
   return {fileSha, commitUrl: updatedCommit.html_url};
 }
 

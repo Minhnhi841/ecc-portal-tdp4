@@ -1,4 +1,7 @@
 const TDP4_ADMIN = {
+  qcSelection: 'TDP4_ADMIN_QC_SELECT',
+  qcGrant: 'TDP4_ADMIN_QC_GRANT',
+  qcTtlMs: 10 * 60 * 1000,
   pending: 'Chờ duyệt',
   published: ['Đã ghi GitHub', 'Đã lên web'],
   forbidden: 'Phiên này không có quyền quản trị. Hãy mở lại bằng tài khoản Google quản trị.',
@@ -84,23 +87,60 @@ function tdp4AdminAct(action, row, revision, confirmed) {
     return tdp4WithEditorialLock_(() => {
       tdp4RequireAdmin_();
       const current = tdp4AdminRecord_(sheet, row, revision);
-      const {record, writing} = current;
+      const {record, grant} = current;
       const article = publishing ? tdp4ArticleWithImages_(record, images) : null;
-      if (!writing) {
+      if (!grant) {
         if (!publishing) tdp4Collection_(record);
         return {status: 'dry-run', message: publishing
           ? 'Chạy thử đăng đạt. Đã kiểm tra nội dung và ảnh. Chưa ghi GitHub.'
           : 'Đã kiểm tra trạng thái trong Sheet. Chưa gửi yêu cầu gỡ tới GitHub.'};
       }
-      const guard = publishedAt => {
+      const props = PropertiesService.getScriptProperties();
+      if (props.getProperty(TDP4_ADMIN.qcGrant) !== JSON.stringify(grant) || !tdp4AdminQcEnabled_(grant)) {
+        throw Error(TDP4_ADMIN.stale);
+      }
+      const busy = JSON.stringify({...grant, phase: 'busy'});
+      props.setProperty(TDP4_ADMIN.qcGrant, busy);
+      const sameDraft = () => {
         try {
-          const expectedRow = {...record, publishedAt};
-          return tdp4Revision_(tdp4ReadEditorialRow_(sheet, row)) === tdp4Revision_(expectedRow);
+          return tdp4AdminRecord_(sheet, row).contentRevision === current.contentRevision;
         } catch (_) {
           return false;
         }
       };
-      tdp4SaveEditorial_(sheet, row, record, article, images, true, guard);
+      const beforeChange = () => {
+        if (props.getProperty(TDP4_ADMIN.qcGrant) !== busy || !tdp4AdminQcEnabled_(grant) || !sameDraft() ||
+            !tdp4AdminQcEnabled_(grant) || props.getProperty(TDP4_ADMIN.qcGrant) !== busy) {
+          throw Error(TDP4_ADMIN.stale);
+        }
+      };
+      beforeChange();
+      let saved;
+      try {
+        saved = tdp4SaveEditorial_(sheet, row, record, article, images, true, sameDraft, beforeChange);
+      } catch (error) {
+        if (String(error.message).startsWith('Không xác định được kết quả ghi GitHub')) {
+          throw Error('Không xác định được kết quả ghi GitHub. Phạm vi QC đã khóa. Hãy đối chiếu GitHub và Sheet trước.');
+        }
+        throw error;
+      }
+      if (props.getProperty(TDP4_ADMIN.qcGrant) === busy) {
+        if (publishing && tdp4AdminQcEnabled_(grant)) {
+          SpreadsheetApp.flush();
+          const posted = tdp4AdminRecord_(sheet, row);
+          const expectedRow = {...record, ...saved};
+          if (tdp4Revision_(posted.record) !== tdp4Revision_(expectedRow)) {
+            throw Error('Đã ghi GitHub. Dòng duyệt vừa thay đổi. Hãy đối chiếu trước khi thử lại.');
+          }
+          if (props.getProperty(TDP4_ADMIN.qcGrant) === busy && tdp4AdminQcEnabled_(grant)) {
+            props.setProperty(TDP4_ADMIN.qcGrant, JSON.stringify({
+              ...grant, phase: 'archive', revision: posted.contentRevision
+            }));
+          }
+        } else {
+          props.deleteProperty(TDP4_ADMIN.qcGrant);
+        }
+      }
       return {status: 'written', message: publishing
         ? 'Đã ghi bài vào GitHub. Chưa xác minh bài hiển thị trên website.'
         : 'Đã ghi yêu cầu gỡ vào GitHub. Chưa xác minh bài biến mất khỏi website.'};
@@ -139,7 +179,6 @@ function tdp4AdminRecord_(sheet, row, expected) {
   const record = tdp4ReadEditorialRow_(sheet, row);
   const state = tdp4AdminState_(record.state, record.fileSha);
   if (!state) throw Error('Trạng thái hiện tại của bài không cho phép thao tác này.');
-  const writing = tdp4Writing_() && PropertiesService.getScriptProperties().getProperty('TDP4_ADMIN_WEB_WRITE') === 'WRITE';
   let issue = '';
   const photos = state === 'pending' ? record.photos.map((id, index) => {
     try {
@@ -159,9 +198,67 @@ function tdp4AdminRecord_(sheet, row, expected) {
       issue = tdp4AdminError_(error);
     }
   }
-  const revision = tdp4Hash_(JSON.stringify([record, photos, writing]));
+  const contentRevision = tdp4Hash_(JSON.stringify([record, photos]));
+  const scope = tdp4AdminQcGrant_();
+  const phase = state === 'pending' ? 'publish' : 'archive';
+  const grant = scope && !issue && scope.phase === phase && scope.id === record.key && scope.row === row &&
+    scope.revision === contentRevision && tdp4AdminQcEnabled_(scope) ? scope : null;
+  const writing = Boolean(grant);
+  const revision = tdp4Hash_(JSON.stringify([contentRevision, grant]));
   if (arguments.length > 2 && revision !== expected) throw Error(TDP4_ADMIN.stale);
-  return {record, state, writing, revision, issue};
+  return {record, state, writing, revision, issue, contentRevision, grant};
+}
+
+function tdp4AdminQcGrant_() {
+  const raw = PropertiesService.getScriptProperties().getProperty(TDP4_ADMIN.qcGrant);
+  try {
+    const grant = JSON.parse(raw);
+    if (!grant || !/^[a-f0-9]{64}$/.test(grant.id) || !/^[a-f0-9]{64}$/.test(grant.revision) ||
+        !['publish', 'archive', 'busy'].includes(grant.phase) || !Number.isSafeInteger(grant.issuedAt) ||
+        !Number.isSafeInteger(grant.row) || grant.row < 2) return null;
+    return grant;
+  } catch (_) {
+    return null;
+  }
+}
+
+function tdp4AdminQcEnabled_(grant) {
+  const now = Date.now();
+  const props = PropertiesService.getScriptProperties();
+  return now >= grant.issuedAt && now < grant.issuedAt + TDP4_ADMIN.qcTtlMs &&
+    !props.getProperty('TDP4_ADMIN_WEB_WRITE') && tdp4Writing_();
+}
+
+// Run from the Apps Script editor after independently identifying the new synthetic Form response.
+function tdp4ArmAdminQc_() {
+  tdp4RequireAdmin_();
+  tdp4WithEditorialLock_(() => {
+    const props = PropertiesService.getScriptProperties();
+    if (props.getProperty(TDP4_ADMIN.qcGrant)) throw Error('Hãy đối chiếu và xóa phạm vi QC trước.');
+    const id = props.getProperty(TDP4_ADMIN.qcSelection);
+    const sheet = tdp4AdminSheet_();
+    if (!/^[a-f0-9]{64}$/.test(id || '') || sheet.getLastRow() < 2) throw Error('Mã bài QC không hợp lệ.');
+    const matches = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1)
+      .createTextFinder(id).matchEntireCell(true).matchCase(true).findAll();
+    if (matches.length !== 1) throw Error('Mã bài QC phải khớp đúng một dòng.');
+    const row = matches[0].getRow();
+    const {record, state, issue, contentRevision} = tdp4AdminRecord_(sheet, row);
+    if (state !== 'pending' || issue || record.key !== id || !/^\[QC-P2\]\s+\S/.test(record.title) ||
+        !record.photos.length) throw Error('Bài QC phải là bản gửi tổng hợp mới có ảnh, ở trạng thái Chờ duyệt.');
+    const grant = {id, row, revision: contentRevision, issuedAt: Date.now(), phase: 'publish'};
+    if (!tdp4AdminQcEnabled_(grant)) throw Error('Cấu hình ghi QC không hợp lệ.');
+    props.deleteProperty(TDP4_ADMIN.qcSelection);
+    props.setProperty(TDP4_ADMIN.qcGrant, JSON.stringify(grant));
+  });
+}
+
+function tdp4DisarmAdminQc_() {
+  tdp4RequireAdmin_();
+  tdp4WithEditorialLock_(() => {
+    const props = PropertiesService.getScriptProperties();
+    props.deleteProperty(TDP4_ADMIN.qcGrant);
+    props.deleteProperty(TDP4_ADMIN.qcSelection);
+  });
 }
 
 function tdp4AdminSource_(source, required) {
