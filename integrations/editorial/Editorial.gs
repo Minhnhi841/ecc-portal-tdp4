@@ -14,7 +14,7 @@ const TDP4_EDITORIAL = {
   newsCategory: 'Tin tức'
 };
 
-function addTdp4EditorialMenu() {
+function addTdp4EditorialMenu_() {
   SpreadsheetApp.getUi().createMenu('TDP4')
     .addItem('Khởi tạo tab Duyệt bài', 'setupTdp4Editorial')
     .addItem('Đưa bản gửi vào duyệt', 'importTdp4EditorialResponse')
@@ -26,13 +26,14 @@ function addTdp4EditorialMenu() {
     .addToUi();
 }
 
-function onOpen() {
-  addTdp4EditorialMenu();
+function onOpen(event) {
+  if (!event || !event.source || typeof event.source.getId !== 'function') return;
+  addTdp4EditorialMenu_();
 }
 
 function setupTdp4Editorial() {
-  ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
   tdp4EditorialAction_(() => {
+    ScriptApp.requireAllScopes(ScriptApp.AuthMode.FULL);
     const book = SpreadsheetApp.getActiveSpreadsheet();
     tdp4WithEditorialLock_(() => {
       tdp4ResponseColumns_(tdp4ResponseSheet_(book));
@@ -125,7 +126,7 @@ function publishTdp4Activity() {
     const items = choices.map(c => ({...c, data: record.note === TDP4_P1.ready ?
       tdp4P1Photo_(record.photos[c.index], c.index, record.key) :
       tdp4MenuPhoto_(record.photos[c.index], c.index)}));
-    const result = tdp4SubmitEditorial(row, revision, writing, items);
+    const result = tdp4SubmitEditorial_(row, revision, writing, items);
     book.toast(result.message, 'TDP4', 8);
   });
 }
@@ -205,6 +206,7 @@ function archiveTdp4Activity() {
 }
 
 function tdp4EditorialAction_(action) {
+  tdp4RequireAdmin_();
   try {
     action();
   } catch (error) {
@@ -213,7 +215,7 @@ function tdp4EditorialAction_(action) {
 }
 
 function tdp4WithEditorialLock_(action) {
-  const lock = LockService.getDocumentLock();
+  const lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) throw Error('Đang có thao tác khác. Vui lòng thử lại.');
   try {
     return action();
@@ -364,7 +366,7 @@ function tdp4Hex_(bytes) {
   return bytes.map(byte => (byte & 255).toString(16).padStart(2, '0')).join('');
 }
 
-function tdp4SaveEditorial_(sheet, row, record, article, images, writing) {
+function tdp4SaveEditorial_(sheet, row, record, article, images, writing, guard) {
   if (!writing) {
     const result = 'Chạy thử đạt · ' + images.length + ' ảnh · chưa ghi GitHub.';
     sheet.getRange(row, 10).setValue(result);
@@ -379,6 +381,9 @@ function tdp4SaveEditorial_(sheet, row, record, article, images, writing) {
   }
   try {
     const result = tdp4WriteEditorial_(record, article, token, images);
+    if (guard && !guard(publishedAt)) {
+      throw Error('Đã ghi GitHub. Dòng duyệt vừa thay đổi. Hãy đối chiếu trước khi thử lại.');
+    }
     const state = article ? 'Đã ghi GitHub' : 'Đã ghi yêu cầu gỡ';
     const note = 'Chờ kiểm tra trên bản dựng website.';
     sheet.getRange(row, 6, 1, 5).setNumberFormat('@').setValues([[
@@ -386,7 +391,7 @@ function tdp4SaveEditorial_(sheet, row, record, article, images, writing) {
     ]]);
     return state + '. ' + note;
   } catch (error) {
-    sheet.getRange(row, 10).setValue(error.message);
+    if (!guard || guard(publishedAt)) sheet.getRange(row, 10).setValue(error.message);
     throw error;
   }
 }
@@ -515,14 +520,6 @@ function tdp4SetPhotoCell_(sheet, row, photos) {
     'https://drive.google.com/open?id=' + id).join('\n'));
 }
 
-function tdp4LoadEditorialPhoto(row, revision, index) {
-  const sheet = tdp4ReviewSheet_(SpreadsheetApp.getActiveSpreadsheet(), false);
-  const record = tdp4CheckReview_(sheet, row, revision);
-  const id = Number.isInteger(index) && record.photos[index];
-  if (!id) throw Error('Không tìm thấy ảnh đã chọn.');
-  return tdp4ReadFormPhoto_(id, index, Infinity);
-}
-
 function tdp4FormFile_(id, index) {
   const file = DriveApp.getFileById(id);
   const parents = file.getParents();
@@ -539,14 +536,7 @@ function tdp4FormFile_(id, index) {
   return file;
 }
 
-function tdp4ReadFormPhoto_(id, index, remaining) {
-  const file = tdp4FormFile_(id, index);
-  const type = file.getMimeType();
-  if (4 * Math.ceil(file.getSize() / 3) > remaining) return null;
-  return {type, data: Utilities.base64Encode(file.getBlob().getBytes())};
-}
-
-function tdp4SubmitEditorial(row, revision, writing, selected) {
+function tdp4SubmitEditorial_(row, revision, writing, selected) {
   return tdp4WithEditorialLock_(() => {
     const sheet = tdp4ReviewSheet_(SpreadsheetApp.getActiveSpreadsheet(), false);
     const record = tdp4CheckReview_(sheet, row, revision, writing);
@@ -563,19 +553,24 @@ function tdp4SubmitEditorial(row, revision, writing, selected) {
       indexes.add(item.index);
       return tdp4PrepareImage_(record.slug, item);
     });
-    const article = tdp4EditorialArticle_(record, tdp4PublishedAt_(record));
-    if (images.length) {
-      article.gallery = images.map((image, index) => ({
-        path: image.path, alt: image.alt || article.title + ' · ảnh ' + (index + 1),
-        width: image.width, height: image.height
-      }));
-    }
+    const article = tdp4ArticleWithImages_(record, images);
     const message = tdp4SaveEditorial_(sheet, row, record, article, images, writing);
     return {
       message,
       preview: writing ? null : {collection: tdp4Collection_(record), article, images}
     };
   });
+}
+
+function tdp4ArticleWithImages_(record, images) {
+  const article = tdp4EditorialArticle_(record, tdp4PublishedAt_(record));
+  if (images.length) {
+    article.gallery = images.map((image, index) => ({
+      path: image.path, alt: image.alt || article.title + ' · ảnh ' + (index + 1),
+      width: image.width, height: image.height
+    }));
+  }
+  return article;
 }
 
 function tdp4PrepareImage_(slug, item) {

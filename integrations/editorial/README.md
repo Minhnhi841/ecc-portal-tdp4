@@ -32,3 +32,23 @@ node integrations/editorial/preview-approved.mjs "/đường/dẫn/gói-đã-duy
 ## Hoàn tác
 
 Dừng bản xem thử tạm bằng Ctrl+C. Đối với bài đã ghi GitHub, dùng menu gỡ bài trong Sheet và dựng lại. Nếu cần hoàn tác mã, dùng commit revert theo lịch sử nhánh v2 và dựng lại phiên bản trước. Công bố website cần phê duyệt riêng sau khi kiểm tra quyền sử dụng ảnh, nguồn tin và quyền riêng tư của Form góp ý.
+
+## Web App quản trị P2
+
+### Sử dụng sau khi kích hoạt
+
+- Mở **Chờ duyệt**, chọn bài, kiểm nội dung và ảnh. Với tin, mở liên kết công khai rồi xác nhận đã đối chiếu nguồn. Chọn **Duyệt và đăng** khi quyết định công bố.
+- Mở **Đã ghi GitHub**, chọn bài, bấm **Gỡ bài** và xác nhận đúng tiêu đề. Thông báo xác nhận kết quả ghi ở GitHub. Việc kiểm tra website thuộc P3.
+- Khi báo bài, ảnh hoặc chế độ ghi đã thay đổi, mở lại bài trước khi tiếp tục. Nếu GitHub đã ghi nhưng dòng Sheet vừa đổi, đối chiếu trước khi thử lại. Dùng menu Sheet để sửa dữ liệu hoặc xử lý ảnh lỗi.
+
+### Kích hoạt riêng tư
+
+P2 trong kho là bản chờ kích hoạt. Giữ manifest và trigger P1 đang chạy cho tới khi chủ tài khoản có mặt để xử lý xác thực của Google. Cài đồng bộ `Code.gs` (từ `Editorial.gs`), `IntakeP1.gs`, `AdminP2.gs`, HTML `AdminP2` và manifest. `ReviewPhotos.html` của P1 dùng tiếp. So sánh HEAD với mốc đã nghiệm thu để giữ các thay đổi sau đó.
+
+1. Điền `TDP4_ADMIN_EMAIL` bằng email chủ dự án đã xác minh và `TDP4_ADMIN_SHEET_ID` bằng ID bảng biên tập đã gắn. Giữ `TDP4_ADMIN_WEB_WRITE` trống lúc kiểm. Các chế độ của menu Sheet dùng cấu hình hiện có.
+2. Chủ tài khoản xem xét hai quyền P2 cần bổ sung. `spreadsheets` thay `spreadsheets.currentonly` vì Web App mở bảng theo ID. `userinfo.email` cho phép kiểm email phiên đăng nhập. Nếu chủ tài khoản từ chối hoặc Google chặn xác thực, quay lại mốc P1 ngay và kiểm trigger P1. [Giới hạn script gắn với bảng](https://developers.google.com/apps-script/guides/bound), [Quyền của openById](https://developers.google.com/apps-script/reference/spreadsheet/spreadsheet-app#openById(String)), [Quyền Session](https://developers.google.com/apps-script/reference/base/session)
+3. Tạo một bản triển khai Web App với **Execute as → User accessing the web app** và **Who has access → Only myself**. Sau khi chủ tài khoản tự xác thực, xác minh URL riêng bằng đúng tài khoản, rồi kiểm ngoài phiên đăng nhập hoặc qua tài khoản khác trong phiên Brave tách biệt. [Cấu hình manifest](https://developers.google.com/apps-script/manifest/web-app-api-executable)
+4. Dùng dữ liệu tổng hợp và chế độ chạy thử để kiểm giao diện thật, quyền và Form vào Chờ duyệt. Chỉ bật `TDP4_ADMIN_WEB_WRITE=WRITE` khi đã nghiệm thu. Thao tác ghi từ Web App cũng yêu cầu chế độ ghi biên tập hiện có. Giữ trigger P1 và menu Sheet dự phòng.
+5. Để dừng ghi trên Web App, xóa `TDP4_ADMIN_WEB_WRITE`. Để rút ứng dụng, lưu trữ bản triển khai Web App. Giữ cấu hình menu và trigger P1. Chỉ phục hồi mã, scope và Script Properties P2 nếu quay lui toàn bộ.
+
+Kiểm thử phát triển chạy backend với dịch vụ giả lập rồi mở giao diện qua Brave. Bộ kiểm thử P1/P2 chứa dữ liệu tổng hợp nằm ở workspace nội bộ. Dùng dữ liệu tổng hợp trong ca thử sau kích hoạt.

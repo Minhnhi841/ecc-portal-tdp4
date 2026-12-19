@@ -134,7 +134,7 @@ function tdp4P1Photo_(id, index, key) {
   let cache;
   let cached;
   try {
-    cache = CacheService.getDocumentCache();
+    cache = CacheService.getScriptCache();
     const manifest = JSON.parse(cache.get(prefix + 'manifest'));
     if (manifest && Number.isInteger(manifest.count) && manifest.count > 0 && manifest.count <= maximumChunks) {
       const keys = Array.from({length: manifest.count}, (_, i) => prefix + i);
