@@ -229,9 +229,25 @@ function tdp4AdminQcEnabled_(grant) {
     !props.getProperty('TDP4_ADMIN_WEB_WRITE') && tdp4Writing_();
 }
 
-// Run from the Apps Script editor after independently identifying the new synthetic Form response.
-function tdp4ArmAdminQc_() {
+// These editor entry points require the bound spreadsheet context, which the Web App lacks.
+function tdp4ArmAdminQc() {
+  tdp4AdminQcEditorOnly_(arguments.length);
+  tdp4ArmAdminQc_();
+}
+
+function tdp4DisarmAdminQc() {
+  tdp4AdminQcEditorOnly_(arguments.length);
+  tdp4DisarmAdminQc_();
+}
+
+function tdp4AdminQcEditorOnly_(argumentCount) {
   tdp4RequireAdmin_();
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  const expected = PropertiesService.getScriptProperties().getProperty('TDP4_ADMIN_SHEET_ID');
+  if (argumentCount || !book || !expected || book.getId() !== expected) throw Error(TDP4_ADMIN.forbidden);
+}
+
+function tdp4ArmAdminQc_() {
   tdp4WithEditorialLock_(() => {
     const props = PropertiesService.getScriptProperties();
     if (props.getProperty(TDP4_ADMIN.qcGrant)) throw Error('Hãy đối chiếu và xóa phạm vi QC trước.');
@@ -253,7 +269,6 @@ function tdp4ArmAdminQc_() {
 }
 
 function tdp4DisarmAdminQc_() {
-  tdp4RequireAdmin_();
   tdp4WithEditorialLock_(() => {
     const props = PropertiesService.getScriptProperties();
     props.deleteProperty(TDP4_ADMIN.qcGrant);
