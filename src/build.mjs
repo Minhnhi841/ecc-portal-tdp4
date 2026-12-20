@@ -21,6 +21,10 @@ if(feedbackFormUrl){
 }
 check(config.publicServiceUrl==='https://dichvucong.gov.vn/','Chưa phê duyệt thay đổi địa chỉ dịch vụ công');
 str(config.siteName,80);str(config.intro,300);
+// GitHub Pages project sites live beneath /<repository>/; local previews stay at /.
+const basePath=process.env.PORTAL_BASE_PATH??'';
+check(basePath===''||(/^\/[A-Za-z0-9._-]+$/.test(basePath)&&!['/.','/..'].includes(basePath)),'PORTAL_BASE_PATH phải rỗng hoặc /tên-repo');
+const applyBasePath=html=>basePath?html.replace(/\b(href|src)="\/(?!\/)/g,(_match,attribute)=>attribute+'="'+basePath+'/'):html;
 const next='dist.next';
 await fs.rm(next,{recursive:true,force:true});
 await fs.mkdir(next,{recursive:true});
@@ -185,7 +189,7 @@ function frame(route,label,body){
 </dialog>
 </body></html>`;
 }
-async function write(route,label,body){const file=route==='/404.html'?'404.html':path.join(route.slice(1),'index.html');await fs.mkdir(path.dirname(path.join(next,file)),{recursive:true});await fs.writeFile(path.join(next,file),frame(route,label,body));}
+async function write(route,label,body){const file=route==='/404.html'?'404.html':path.join(route.slice(1),'index.html');await fs.mkdir(path.dirname(path.join(next,file)),{recursive:true});await fs.writeFile(path.join(next,file),applyBasePath(frame(route,label,body)));}
 const latest=a=>[...a].sort((a,b)=>Number((config.pinnedPostIds??[]).includes(b.id))-Number((config.pinnedPostIds??[]).includes(a.id))).slice(0,3);
 const cover=config.heroImage
  ? pic(config.heroImage,config.heroAlt,'eager',1600,900)
