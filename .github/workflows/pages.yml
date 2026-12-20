@@ -27,7 +27,7 @@ jobs:
         run: npm test
       - name: Build website for custom domain
         env:
-          PORTAL_BASE_PATH: /
+          PORTAL_BASE_PATH: ''
         run: npm run build
       - name: Upload build output only
         uses: actions/upload-pages-artifact@v4
