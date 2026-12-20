@@ -1,6 +1,24 @@
 # V3 – Make / tự đăng bài TDP4 (nhánh thử riêng)
 **Cập nhật 20/12/2026 (VN). STAGING – chưa phát hành website chính thức.**
 
+## Checkpoint bàn giao · 20/12/2026
+
+| Hạng mục | Trạng thái |
+|---|---|
+| Form biên tập → Sheets → Make → GitHub staging (0/1/5 ảnh) | PASS; 9/17/37 credits, không duyệt thủ công |
+| Quyền và dữ liệu đầu vào | PASS các ca email/nguồn/dòng cũ đã kiểm; 1 email được duyệt, chỉ xử lý bài mới |
+| Gỡ bài | PASS local 200→404, 7 bài QA archive; còn 1 bài hoạt động cũ đã archive; chưa kiểm 404 trên hosting |
+| Build Pages | PASS 14/14 test, 11 HTML/162 link; workflow chỉ ở staging |
+| GitHub Pages | Repo Public; Actions source đã lưu, HTTPS bật; chưa deploy |
+| CMS | Cấu hình staging đã kiểm; chưa thử lưu bài giả |
+| Góp ý | Giữ nguyên, 7/7 test cô lập; chưa nghiệm thu gửi và thông báo thực tế |
+| Make | Inactive; không có incomplete execution khi kiểm lại; kết nối Sheets/Drive OK; chưa chốt lịch |
+| Phát hành | CHỜ quyết định mở bản thử công khai; chưa merge main hoặc chuyển production |
+
+**Điểm tiếp tục:** Sau khi Minh xác nhận phạm vi bản thử công khai, kiểm tra quyền nội dung/ảnh và triển khai bản thử đã duyệt; kiểm URL, mobile, bài mới, ảnh, archive/404 và cache trên host. Không tự chuyển sang production. Trước cutover chính thức cần Minh + chị Loan nghiệm thu, chốt quota/lịch Make, kiểm feedback thật, thử lưu CMS, xác nhận rollback và ngắt riêng trigger biên tập P2. Giữ bot và form góp ý nguyên trạng. Không replay dòng cũ. Không dùng Git public để chứa nội dung riêng, dữ liệu góp ý hoặc khóa truy cập.
+
+**Mốc bàn giao:** build Pages `32b8426`, workflow `c0a9ecc`, quyết định public `37ff70f`, cấu hình Pages `b972b53`, README `3263d87`. Chưa có deployment trên Pages.
+
 ## 1. Phạm vi và hiện trạng
 - Kho `Minhnhi841/ecc-portal-tdp4` (Public từ 20/12/2026), nhánh `v3-staging` tạo từ HEAD v2 `0897ce8d16d5d2dbcb7b2878bf1d7b5800ba9fae`. Main/v2 không đổi. Không thay đổi Community AI, Google Form góp ý và Apps Script góp ý. P1/P2 giữ lại làm đường quay lui; chưa ngắt trigger biên tập cũ cho đến cutover.
 - Pages CMS: đã xác nhận tài khoản quản trị thấy đúng repo và nhánh V3; `.pages.yml` mới chỉ tại staging, hai collection Tin tức / Hoạt động khu dân cư, New entry bị vô hiệu, ID/slug/status/nguồn/ảnh chỉ đọc. Tiêu đề, tóm tắt và nội dung chỉnh được. Chưa có cộng tác viên CMS; không cấp thêm quyền. Các link Add trên overview có thể vẫn hiện dù New entry bị khóa tại collection; đó không phải ranh giới phân quyền. Chưa thử lưu thay đổi qua CMS; quản trị viên không dùng CMS để tạo bài mới, đổi status hoặc tải ảnh chưa kiểm. [Mở CMS V3](https://app.pagescms.org/github/Minhnhi841/ecc-portal-tdp4/v3-staging).
@@ -35,8 +53,8 @@
 Gói Free 1000 credits/tháng, còn 251 credits (25,1%) tại lần đọc 20/12/2026 ~16:56, reset 22/12/2026 11:06 VN. Một scenario active là bot; không thay đổi bot. Đã đo 9/17/37 credits với 0/1/5 ảnh, nguồn sai 2 credits. Một lượt Run once trống 16:54: không có execution mới trong history, số operation tổ chức tăng 1 (756→757), số credits còn 251 không đổi tại lần đọc kế tiếp. Đây là một mẫu chia sẻ quota, không đủ bảo đảm poll định kỳ miễn phí; dự trù bảo thủ 1 credit/poll, 15 phút 2.880/tháng, 1 giờ 720, 4 lần/ngày 120 (30 ngày). Đề xuất bắt đầu 2–4 lần/ngày trong giai đoạn ít bài sau reset và chốt quota riêng cho bot, theo dõi thực tế; có thể Run once khi cần. Không tự bật lịch. Mốc kỹ thuật hiển thị Every 15 minutes nhưng Inactive.
 
 ## 4. Gỡ bài (Nhí thao tác)
-Chủ dự án gửi URL chính xác hoặc ID bài và lý do. Nhí xác định đúng một bài, đối chiếu trạng thái trên HEAD và SHA, archive không xóa cứng; bảo toàn nội dung và ảnh lưu nội bộ. Công cụ `node integrations/v3/archive.mjs <ID hoặc /route/>` chỉ xem; `--apply <ID>` thực hiện ở local. Sau đó commit đúng nhánh bằng SHA (không force), build/redeploy, kiểm trang chủ/chuyên mục/link bài và ảnh riêng, cache/CDN, HTTP 404 trên URL thực. Nếu chưa có deploy hoặc chỉ check preview local, báo đúng phạm vi, không kết luận gỡ khỏi web công khai. Make kiểm bài đã tồn tại khi replay; không tự phục hồi. 
-Tất cả 7 bài QA staging đã archive (6 bài QC và 1 bài kết nối trước). Gỡ thực tế trên host còn chờ thiết lập host. Ảnh giả lập còn giữ trong Drive/repo riêng phục vụ đối soát; không xuất bản lên dist khi không còn bài published tham chiếu.
+Chủ dự án gửi URL chính xác hoặc ID bài và lý do. Nhí xác định đúng một bài, đối chiếu trạng thái trên HEAD và SHA, archive không xóa cứng; bảo toàn nội dung và ảnh trong Git (có thể truy cập công khai). Công cụ `node integrations/v3/archive.mjs <ID hoặc /route/>` chỉ xem; `--apply <ID>` thực hiện ở local. Sau đó commit đúng nhánh bằng SHA (không force), build/redeploy, kiểm trang chủ/chuyên mục/link bài và ảnh riêng, cache/CDN, HTTP 404 trên URL thực. Nếu chưa có deploy hoặc chỉ check preview local, báo đúng phạm vi, không kết luận gỡ khỏi web công khai. Make kiểm bài đã tồn tại khi replay; không tự phục hồi. 
+Tất cả 7 bài QA staging đã archive (6 bài QC và 1 bài kết nối trước). Gỡ thực tế trên host còn chờ deploy và kiểm thử URL. Ảnh giả lập còn giữ trong Drive và repo Public phục vụ đối soát; không xuất bản lên dist khi không còn bài published tham chiếu.
 
 ## 5. Gate còn lại trước phát hành
 1. Đã kiểm 5 ảnh trên Form→Watch và 1 bài nguồn sai, đối soát backlog V3 Monitor và một poll trống; quy trình retry thủ công. Còn phải chốt lịch tiết kiệm với Minh, đo dài hơn nếu cần. Không bật 15 phút mặc định.
