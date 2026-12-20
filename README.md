@@ -2,9 +2,10 @@
 Bản xem trước **chỉ chạy trên Mac**, chưa phát hành. Website không lưu dữ liệu cư dân và không gửi câu hỏi tới ECC.
 
 ## V3 staging • 20/12/2026
-- Nhánh `v3-staging` thử riêng, baseline V2 `0897ce8`. [Tiến độ và contract V3](integrations/v3/README.md). Mã chuẩn hóa, kiểm ảnh sạch, chặn replay và hỗ trợ lưu trữ bài đã qua thử cục bộ; chưa nối Make thật hay triển khai Cloudflare.
-- 14/14 kiểm thử website (8 ca mới), 7/7 góp ý cô lập và 25/25 biên tập cũ cô lập đạt. Bài giả và ảnh riêng 200 trước gỡ, 404 sau gỡ.
-- Đang chờ quyền Make, email cán bộ được phép, chuẩn hóa Form, cấu hình GitHub giới hạn kho, kiểm Pages CMS và môi trường triển khai. Không bật public, không thay đổi bot/góp ý, chưa tắt P2.
+- Nhánh `v3-staging` riêng, baseline v2 `0897ce8`. [Tiến độ & vận hành V3](integrations/v3/README.md) • [Make staging (Inactive)](https://us2.make.com/532220/scenarios/7522736/edit) • [Pages CMS V3](https://app.pagescms.org/github/Minhnhi841/ecc-portal-tdp4/v3-staging).
+- PASS Form thật → Sheet `V3 Intake` (bỏ dòng trống, giữ số dòng gốc) → Make → GitHub staging: bài 0 ảnh (9 credits), bài 1 ảnh (17 credits). Clone QA 5 ảnh đạt; ghi bài + ảnh trong cùng commit; nhật ký RECEIVED / STAGING_COMMITTED và archive đã ghi. Chỉ nhận email Verified được phép, bài mới; không duyệt thủ công.
+- PASS 14/14 website, 7/7 góp ý cô lập, 25/25 biên tập cũ cô lập. Archive 5 bài và 7 ảnh HTTP 200→404 trên preview local. Bài QA đã archive trong repo; không công bố.
+- Chưa có Cloudflare Pages project/hosting; chưa kiểm 404 remote, chưa nghiệm thu cảnh báo/retry tự động, feedback thực và lịch tiết kiệm. Giữ lịch Make tắt và P2/bot/góp ý nguyên trạng đến cutover được duyệt riêng (Minh + chị Loan). Chưa mở public.
 - V2/P1/P2 dưới đây là hiện trạng và đường quay lui, không phải quy trình tự đăng V3.
 
 ## V2 trên Mac • 18/12/2026
