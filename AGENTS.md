@@ -1,2 +1,2 @@
-# Phạm vi
-Chỉ làm việc trong portal riêng này. Không sửa bot ECC hiện tại, Make, dữ liệu góp ý hay khóa truy cập. Tôn trọng quy tắc duyệt nội dung, không dùng dữ liệu thật để kiểm thử. Không triển khai public trước quyết định nghiệm thu. Chạy npm test trước bàn giao.
+# Phạm vi V3 (nhánh staging riêng)
+Chỉ làm việc với portal TDP4; không sửa bot ECC hiện tại, scenario của bot, dữ liệu góp ý hay khóa truy cập. Make V3 được phép xây dựng riêng để nhận Form biên tập và tự đăng bài hợp lệ từ người gửi được ủy quyền; không duyệt thủ công từng bài. Giữ Pages CMS, Form biên tập và Form góp ý; không đưa dữ liệu thật hoặc bí mật vào kiểm thử. P1/P2 là đường cũ, không bật cùng đường ghi V3. Không triển khai public hoặc tự nâng gói trước quyết định nghiệm thu. Chạy npm test trước bàn giao. Xem integrations/v3/README.md và kế hoạch V3.
