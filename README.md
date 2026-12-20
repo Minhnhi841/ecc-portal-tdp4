@@ -1,5 +1,14 @@
 # Cổng thông tin Tổ dân phố 4
-**Checkpoint 20/12/2026 (VN): V3 STAGING.** Kho mã nguồn Public; GitHub Pages đã cấu hình nhưng website chưa deploy. Bản xem trước V2 trên Mac vẫn là bản nội bộ. Chưa chuyển production.
+
+**Cập nhật production 20/12/2026, 19:19 VN.** Minh xác nhận đưa V3 công khai và dùng bài bầu cử dòng Form 14 để kiểm thử. [Website](https://minhnhi841.github.io/ecc-portal-tdp4/) đã hoạt động; [bài bầu cử](https://minhnhi841.github.io/ecc-portal-tdp4/hoat-dong/v3-3023abc29111c8cf8d18cf2177000b6b/) hiển thị cả 4 ảnh (1200×900). 
+
+- Bổ sung `trandangminh8401@gmail.com` vào allowlist Make và Monitor, giữ email cũ. Dòng 14 chuyển REJECTED_EMAIL → VALID → COMMITTED_STAGING → LIVE_VERIFIED, không gửi lại Form. Run `1b76ae664f7b4659a7a3bf1fe18f934d` tốn 32 credits, commit `f51d9f7`.
+- PR #1 merge `v3-staging` vào `main`, release SHA `db932ae94bd82bd4130d1122d4b3b57f81893628`. [Actions run](https://github.com/Minhnhi841/ecc-portal-tdp4/actions/runs/50624013175) build/test/deploy đều success. Bài đã kiểm trang chủ, trang bài và 4 ảnh; một bài QA archive hiển thị trang không tìm thấy trên host. Form góp ý vẫn nhúng; chưa kiểm gửi thực/điện thoại thật.
+- Make scenario 7522736 đã chuyển đích HEAD / commit sang `main`, ghi log PRODUCTION_COMMITTED. V3 Monitor phân biệt commit production và LIVE_VERIFIED. Chưa thử một submission mới sau khi đổi nhánh; chỉ chạy Run once thủ công đến reset credits theo Minh, không bật lịch. Khi bài mới ở Monitor PENDING, bấm Run once trong Make; xem commit và Actions hoàn tất, rồi xác minh URL. Không replay dòng cũ.
+- CMS production dùng nhánh main; chưa kiểm thao tác lưu CMS trên main. P1/P2 giữ đường quay lui, chưa tắt trigger biên tập cũ; không dùng P2 để đăng. Bot không đổi. Hạn chế archive trên kho Public vẫn như đã xác nhận. 
+
+Các phần dưới ghi lại lịch sử staging trước khi phát hành; trạng thái production ở trên được ưu tiên.
+
 
 ## V3 staging • 20/12/2026
 
