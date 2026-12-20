@@ -1,0 +1,13 @@
+{
+  "id": "ten-hoat-dong",
+  "slug": "ten-hoat-dong",
+  "status": "published",
+  "publishedAt": "2000-01-01T00:00:00+07:00",
+  "category": "Hoạt động khu dân cư",
+  "title": "Tên hoạt động đã duyệt",
+  "summary": "Tóm tắt ngắn đã duyệt cho thẻ bài viết.",
+  "body": "Nội dung đã duyệt. Nếu biết ngày hoạt động, ghi trong bài.\n\nTách các đoạn bằng dòng trống.",
+  "sourceName": "",
+  "sourceUrl": "",
+  "gallery": []
+}

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <base target="_top">
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172b27; background: #f2f6f3; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { padding: 24px 16px; background: #123e33; color: #fff; }
+    header div, main { max-width: 760px; margin: auto; }
+    header p { margin: 0 0 5px; color: #c8e5d8; font-size: .9rem; }
+    h1 { margin: 0; font-size: clamp(1.45rem, 5vw, 2rem); }
+    h2, h3, p { margin: 0; }
+    main { padding: 18px 16px 44px; }
+    nav, .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    nav { margin-bottom: 15px; }
+    button { min-height: 44px; padding: 9px 14px; font: inherit; font-weight: 650; cursor: pointer; color: #164638;
+      border: 1px solid #9bb9ac; border-radius: 8px; background: white; }
+    button[aria-pressed="true"], .primary { background: #145940; border-color: #145940; color: white; }
+    .danger { background: #9b3028; border-color: #9b3028; color: white; }
+    button:disabled { cursor: default; opacity: .55; }
+    :focus-visible { outline: 3px solid #275b9d; outline-offset: 3px; }
+    #status { min-height: 0; margin-bottom: 12px; color: #294b41; }
+    #status:empty { display: none; }
+    .card { background: white; border: 1px solid #ccdcd3; border-radius: 12px; padding: 17px; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li + li { border-top: 1px solid #e5ede8; }
+    li button { width: 100%; text-align: left; margin: 0; border: 0; padding: 12px 0; }
+    .item-category { display: block; color: #45645b; font-weight: 500; font-size: .88rem; margin-bottom: 4px; }
+    .title, .body, .source, .message { overflow-wrap: anywhere; }
+    .message, .source { margin: 14px 0; }
+    .body { white-space: pre-wrap; line-height: 1.6; margin: 14px 0; }
+    .photos { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); }
+    figure { margin: 12px 0; }
+    img { display: block; max-width: 100%; height: auto; margin: 6px 0; border-radius: 6px; }
+    label { display: flex; align-items: center; width: fit-content; gap: 8px; min-height: 44px; margin: 10px 0; }
+    input[type="checkbox"] { width: 20px; height: 20px; flex: 0 0 auto; }
+    dialog { max-width: min(460px, calc(100vw - 28px)); border: 1px solid #c2d0c9; border-radius: 12px; padding: 18px; }
+    dialog::backdrop { background: #142a22a8; }
+    dialog p { margin: 12px 0 16px; line-height: 1.5; }
+    .actions { margin-top: 12px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header><div><p>Tổ dân phố 4</p><h1>Quản trị bài</h1></div></header>
+  <main>
+    <nav aria-label="Danh sách bài">
+      <button type="button" id="pending" aria-pressed="true">Chờ duyệt</button>
+      <button type="button" id="published" aria-pressed="false">Đã ghi GitHub</button>
+    </nav>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section class="card" id="listPanel" aria-label="Bài trong danh sách">
+      <ul id="list"></ul><button type="button" id="more" hidden>Xem thêm</button>
+    </section>
+    <article id="detail" class="card" hidden>
+      <button type="button" id="back">Về danh sách</button>
+      <p id="category" class="message"></p>
+      <h2 id="title" class="title" tabindex="-1"></h2>
+      <p id="body" class="body"></p>
+      <p id="sourceRow" class="source" hidden><a id="source" target="_blank" rel="noopener noreferrer">Mở nguồn tin HTTPS</a></p>
+      <div id="photos" class="photos"></div>
+      <p id="issue" class="message" hidden></p>
+      <label id="verifySource" hidden><input type="checkbox" id="verified"> Tôi đã mở và đối chiếu nguồn tin.</label>
+      <button type="button" id="publish" class="primary" hidden>Duyệt và đăng</button>
+      <button type="button" id="archive" class="danger" hidden>Gỡ bài</button>
+    </article>
+  </main>
+  <dialog id="confirm" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h2 id="confirmTitle">Gỡ bài khỏi website?</h2>
+    <p id="confirmText" class="title"></p>
+    <form method="dialog" class="actions">
+      <button value="cancel" autofocus>Hủy</button>
+      <button value="archive" class="danger">Xác nhận gỡ</button>
+    </form>
+  </dialog>
+  <script>
+    const byId = name => document.getElementById(name);
+    const status = byId('status');
+    const list = byId('list');
+    const detail = byId('detail');
+    const photos = byId('photos');
+    const issue = byId('issue');
+    const publish = byId('publish');
+    const archive = byId('archive');
+    const verified = byId('verified');
+    const confirmDialog = byId('confirm');
+    let currentView = 'pending';
+    let selected;
+    let readyPhotos = false;
+    let cursor;
+    let generation = 0;
+    let busy = false;
+
+    function rpc(name, ...args) {
+      return new Promise((resolve, reject) => {
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args);
+      });
+    }
+
+    function setStatus(text) {
+      status.textContent = text;
+    }
+
+    function showError(error) {
+      setStatus(String(error?.message || 'Không thể kết nối. Vui lòng thử lại.').replace(/^Exception: |^Error: /, ''));
+    }
+
+    function refreshActions() {
+      publish.disabled = busy || !selected || !!selected.issue || !readyPhotos ||
+        (selected.category === 'Tin tức' && (!verified.checked || byId('sourceRow').hidden));
+      archive.disabled = busy || !selected || !!selected.issue;
+      [byId('pending'), byId('published'), byId('back'), byId('more')].forEach(button => { button.disabled = busy; });
+    }
+
+    async function loadList(view, append = false, notice = '') {
+      if (busy) return;
+      const request = ++generation;
+      currentView = view;
+      selected = null;
+      detail.hidden = true;
+      byId('listPanel').hidden = false;
+      ['pending', 'published'].forEach(name => byId(name).setAttribute('aria-pressed', String(name === view)));
+      if (!append) {
+        cursor = null;
+        list.replaceChildren();
+      }
+      byId('more').hidden = true;
+      setStatus(notice || 'Đang tải danh sách…');
+      try {
+        const page = await rpc('tdp4AdminList', view, cursor);
+        if (request !== generation) return;
+        cursor = page.next;
+        for (const entry of page.items) {
+          const item = document.createElement('li');
+          const button = document.createElement('button');
+          const category = document.createElement('span');
+          category.className = 'item-category';
+          category.textContent = entry.category;
+          button.className = 'title';
+          button.append(category, document.createTextNode(entry.title));
+          button.onclick = () => openArticle(entry.row);
+          item.append(button);
+          list.append(item);
+        }
+        byId('more').hidden = cursor == null;
+        setStatus(notice || (list.children.length ? '' : cursor != null ? 'Trang này chưa có bài phù hợp.' : 'Danh sách đang trống.'));
+      } catch (error) {
+        if (request !== generation) return;
+        byId('more').hidden = !append;
+        showError(error);
+      }
+    }
+
+    async function openArticle(row) {
+      if (busy) return;
+      const request = ++generation;
+      setStatus('Đang mở bài…');
+      try {
+        const article = await rpc('tdp4AdminOpen', row);
+        if (request !== generation) return;
+        selected = article;
+        readyPhotos = !article.photos;
+        byId('title').textContent = article.title;
+        byId('body').textContent = article.body;
+        byId('category').textContent = article.category;
+        byId('sourceRow').hidden = true;
+        byId('source').removeAttribute('href');
+        if (article.source) {
+          let source;
+          try { source = new URL(article.source); } catch (_) {}
+          if (source?.protocol === 'https:' && !source.username && !source.password) {
+            byId('source').href = source.href;
+            byId('sourceRow').hidden = false;
+          }
+        }
+        photos.replaceChildren();
+        verified.checked = false;
+        byId('verifySource').hidden = article.state !== 'pending' || article.category !== 'Tin tức';
+        issue.hidden = !article.issue;
+        issue.textContent = article.issue;
+        publish.hidden = article.state !== 'pending';
+        publish.textContent = article.writing ? 'Duyệt và đăng' : 'Chạy thử đăng';
+        archive.hidden = article.state !== 'published';
+        archive.textContent = article.writing ? 'Gỡ bài' : 'Chạy thử gỡ';
+        detail.hidden = false;
+        byId('listPanel').hidden = true;
+        byId('title').focus();
+        setStatus(article.photos ? 'Đang tải ảnh…' : '');
+        refreshActions();
+
+        for (let index = 0; index < article.photos; index++) {
+          const data = await rpc('tdp4AdminPhoto', row, article.revision, index);
+          if (request !== generation) return;
+          const figure = document.createElement('figure');
+          const caption = document.createElement('figcaption');
+          const image = document.createElement('img');
+          caption.textContent = 'Ảnh ' + (index + 1);
+          image.alt = caption.textContent;
+          image.src = 'data:image/jpeg;base64,' + data;
+          figure.append(caption, image);
+          photos.append(figure);
+          await image.decode();
+          if (request !== generation) return;
+        }
+        readyPhotos = true;
+        refreshActions();
+        setStatus('');
+      } catch (error) {
+        if (request === generation) showError(error);
+      }
+    }
+
+    async function act(action) {
+      if (busy || !selected) return;
+      busy = true;
+      refreshActions();
+      setStatus(action === 'publish' ? 'Đang xử lý yêu cầu đăng…' : 'Đang xử lý yêu cầu gỡ…');
+      try {
+        const result = await rpc('tdp4AdminAct', action, selected.row, selected.revision, true);
+        busy = false;
+        refreshActions();
+        await loadList(currentView, false, result.message);
+      } catch (error) {
+        busy = false;
+        selected = null;
+        refreshActions();
+        showError(error);
+      }
+    }
+
+    byId('back').onclick = () => loadList(currentView);
+    byId('pending').onclick = () => loadList('pending');
+    byId('published').onclick = () => loadList('published');
+    byId('more').onclick = () => loadList(currentView, true);
+    verified.onchange = refreshActions;
+    publish.onclick = () => act('publish');
+    archive.onclick = () => {
+      confirmDialog.returnValue = 'cancel';
+      byId('confirmTitle').textContent = selected.writing ? 'Gỡ bài khỏi website?' : 'Chạy thử gỡ bài?';
+      byId('confirmText').textContent = selected.title;
+      confirmDialog.showModal();
+    };
+    confirmDialog.onclose = () => {
+      if (confirmDialog.returnValue === 'archive') act('archive');
+    };
+    loadList(currentView);
+  </script>
+</body>
+</html>

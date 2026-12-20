@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 15px/1.5 Arial, sans-serif; color: #202124; margin: 18px; }
+  h1 { font-size: 21px; margin: 0 0 6px; }
+  #body { white-space: pre-wrap; max-height: 120px; overflow: auto; }
+  #photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 12px 0; }
+  article { border: 1px solid #dadce0; padding: 8px; border-radius: 6px; }
+  img { width: 100%; height: 144px; object-fit: contain; background: #f1f3f4; }
+  input[type=text] { box-sizing: border-box; width: 100%; padding: 6px; margin-top: 4px; }
+  button { font: inherit; padding: 6px 12px; cursor: pointer; }
+  #confirm { background: #176047; color: white; border: 1px solid #176047; border-radius: 4px; }
+  #confirm:disabled { opacity: .55; cursor: default; }
+  #message { min-height: 23px; }
+</style>
+</head>
+<body>
+  <h1 id="title"></h1>
+  <p id="category"></p>
+  <p id="summary"></p>
+  <div id="body"></div>
+  <div id="photos"></div>
+  <p id="message" role="status" aria-live="polite"></p>
+
+  <button id="download" type="button">Tải gói xem thử</button>
+  <button id="close" type="button">Đóng</button>
+<script>
+const review = JSON.parse(<?!= JSON.stringify(JSON.stringify(data)).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029') ?>);
+const byId = id => document.getElementById(id);
+const message = byId('message');
+
+
+byId('title').textContent = review.title;
+byId('category').textContent = [review.category, review.source].filter(Boolean).join(' · ');
+byId('summary').textContent = review.summary;
+byId('body').textContent = review.body;
+byId('close').onclick = () => google.script.host.close();
+const selected = [];
+review.initialPhotos.forEach((item,index) => {
+  const card = document.createElement('article');
+  const label = document.createElement('strong');
+  label.textContent = 'Ảnh ' + (index+1);
+  card.append(label);
+  if (item.error) card.append(document.createElement('br'), item.error);
+  else {
+    const img = new Image();
+    img.src = 'data:image/jpeg;base64,' + item.data;
+    img.alt = label.textContent;
+    card.append(img);
+    selected.push({index, data:item.data, alt:''});
+  }
+  byId('photos').append(card);
+});
+message.textContent = 'Đóng cửa sổ rồi chọn TDP4 → Duyệt và đăng trên dòng này.';
+byId('download').disabled = selected.length !== review.count;
+byId('download').onclick = async () => {
+  try {
+    const {preview} = await offlinePreview(selected);
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(preview)],{type:'application/json'}));
+    link.download = preview.article.slug + '-tdp4-preview.json';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),15000);
+  } catch (_) {message.textContent = 'Không thể tải gói xem thử.';}
+};
+async function offlinePreview(selected) {
+  const article = {...review.article};
+  const images = [];
+  for (const item of selected) {
+    const bytes = Uint8Array.from(atob(item.data), c => c.charCodeAt(0));
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    const hash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+    const img = new Image();
+    img.src = 'data:image/jpeg;base64,' + item.data;
+    await img.decode();
+    images.push({path: 'media/' + article.slug + '-' + hash + '.jpg', base64: item.data,
+      width: img.naturalWidth, height: img.naturalHeight, alt: item.alt.trim()});
+  }
+  if (images.length) article.gallery = images.map(({path, width, height, alt}, i) =>
+    ({path, width, height, alt: alt || article.title + ' · ảnh ' + (i + 1)}));
+  return {preview: {collection: review.collection, article, images}};
+}
+
+</script>
+</body>
+</html>

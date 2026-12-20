@@ -1,0 +1,54 @@
+{
+  "id": "hoat-dong-a6d79803-e112-4edc-bdf0-2294c1399490",
+  "slug": "hoat-dong-a6d79803-e112-4edc-bdf0-2294c1399490",
+  "status": "published",
+  "publishedAt": "2026-12-18T22:00:00+07:00",
+  "category": "Tin tức",
+  "title": "Phường Thành Nhất tổ chức cuộc thi trực tuyến tìm hiểu về chuyển đổi số năm 2026",
+  "summary": "Đợt 1 đã kết thúc lúc 17 giờ ngày 18/12. Theo thể lệ, đợt 2 diễn ra từ 8 giờ ngày 20/12 đến 17 giờ ngày 25/12/2026, theo giờ Việt Nam.",
+  "body": "UBND phường Thành Nhất, tỉnh Đắk Lắk, tổ chức cuộc thi để người dân tìm hiểu về dịch vụ công trực tuyến, VNeID, thanh toán không dùng tiền mặt và cách nhận diện lừa đảo trên mạng.\n\nĐợt 2 dành cho công dân Việt Nam từ đủ 16 tuổi đang sinh sống, học tập hoặc làm việc tại phường Thành Nhất. Thành viên Ban Tổ chức, Tiểu ban ra đề, Tổ Thư ký và người trực tiếp quản trị hệ thống có quyền tiếp cận câu hỏi, đáp án chưa công bố thuộc diện loại trừ theo thể lệ. Người được công nhận đạt giải cá nhân đợt 1 vẫn có thể dự thi đợt 2 nếu đáp ứng điều kiện và sẽ được tính vào số người dự thi hợp lệ. Quyền xét giải cá nhân của họ chỉ áp dụng cho đợt 1.\n\nThi trực tuyến trên Myaloha, miễn phí. Mỗi người có tối đa 3 lượt mỗi đợt. Mỗi lượt có 20 câu trắc nghiệm và một câu dự đoán, làm trong tối đa 15 phút.",
+  "sourceUrl": "https://thanhnhat.daklak.gov.vn/quyet-dinh-ban-hanh-the-le-cuoc-thi-truc-tuyen-tim-hieu-ve-chuyen-doi-so-tren-dia-ban-phuong-thanh-nhat-nam-2026-14507.html",
+  "sourceName": "Quyết định 1432/QĐ-UBND và thể lệ cuộc thi",
+  "additionalSources": [
+    {
+      "name": "Thông báo phát động của UBND phường Thành Nhất",
+      "url": "https://thanhnhat.daklak.gov.vn/ubnd-phuong-thanh-nhat-to-chuc-cuoc-thi-truc-tuyen-tim-hieu-ve-chuyen-doi-so-nam-2026-13949.html"
+    },
+    {
+      "name": "Trang cuộc thi trên Myaloha",
+      "url": "https://myaloha.vn/cuoc-thi/cuoc-thi-truc-tuyen-tim-hieu-ve-chuyen-doi-so-tren-dia-ban-phuong-thanh-nhat-nam-2026-148545"
+    }
+  ],
+  "cover": "media/cds-ctt.jpg",
+  "coverAlt": "Áp phích cuộc thi trực tuyến tìm hiểu về chuyển đổi số năm 2026 của phường Thành Nhất.",
+  "documents": [
+    {
+      "title": "Thể lệ cuộc thi",
+      "pages": [
+        "media/cds-15-01.jpg",
+        "media/cds-15-02.jpg",
+        "media/cds-15-03.jpg",
+        "media/cds-15-04.jpg",
+        "media/cds-15-05.jpg",
+        "media/cds-15-06.jpg",
+        "media/cds-15-07.jpg",
+        "media/cds-15-08.jpg",
+        "media/cds-15-09.jpg",
+        "media/cds-15-10.jpg",
+        "media/cds-15-11.jpg",
+        "media/cds-15-12.jpg",
+        "media/cds-15-13.jpg",
+        "media/cds-15-14.jpg",
+        "media/cds-15-15.jpg"
+      ],
+      "sourceUrl": "https://thanhnhat.daklak.gov.vn/uploads/phuong-thanhnhat/1102026/the-le-thi-truc-tuyen-cds-2026signed.pdf"
+    },
+    {
+      "title": "Quyết định ban hành thể lệ",
+      "pages": [
+        "media/cds-1-01.jpg"
+      ],
+      "sourceUrl": "https://thanhnhat.daklak.gov.vn/uploads/phuong-thanhnhat/1102026/qd-the-le-thi-truc-tuyen-cdssignedsignedsigned.pdf"
+    }
+  ]
+}

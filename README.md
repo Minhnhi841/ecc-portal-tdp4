@@ -1,17 +1,49 @@
 # Cổng thông tin Tổ dân phố 4
-Bản xem trước **chỉ chạy trên Mac**, chưa phát hành. Giao diện không có dữ liệu cư dân, không nhận góp ý và không gửi câu hỏi tới ECC.
+**Checkpoint 20/12/2026 (VN): V3 STAGING.** Kho mã nguồn Public; GitHub Pages đã cấu hình nhưng website chưa deploy. Bản xem trước V2 trên Mac vẫn là bản nội bộ. Chưa chuyển production.
+
+## V3 staging • 20/12/2026
+
+**Điểm dừng:** Hạ tầng và luồng đăng/gỡ trên staging đã chuẩn bị; chờ xác nhận phát hành bản thử công khai để nghiệm thu trên GitHub Pages. Không bật Make, merge main hoặc tắt P2 trong checkpoint này. [Bảng nghiệm thu và bước tiếp tục](integrations/v3/README.md#checkpoint-bàn-giao--20122026).
+- Nhánh `v3-staging` riêng, baseline v2 `0897ce8`. [Tiến độ & vận hành V3](integrations/v3/README.md) • [Make staging (Inactive)](https://us2.make.com/532220/scenarios/7522736/edit) • [Pages CMS V3](https://app.pagescms.org/github/Minhnhi841/ecc-portal-tdp4/v3-staging).
+- PASS Form thật → Sheet `V3 Intake` (bỏ dòng trống, giữ số dòng gốc) → Make → GitHub staging: bài 0 ảnh (9 credits), bài 1 ảnh (17 credits), bài tin tức 5 ảnh (37 credits), bài nguồn sai bị chặn (2 credits, không GitHub). ghi bài + ảnh trong cùng commit; nhật ký RECEIVED / STAGING_COMMITTED và archive đã ghi. [V3 Monitor](https://docs.google.com/spreadsheets/d/1PXiqpsMYR2k4yE4McTw254x1g8SVtXvROmxzXHESDaA/edit#gid=320261222) tự đối soát, hiển thị nguồn sai/treo log/pending; không tự retry. Chỉ nhận email Verified được phép, bài mới; không duyệt thủ công.
+- PASS 14/14 website, 7/7 góp ý cô lập, 25/25 biên tập cũ cô lập. Archive 6 bài và 12 ảnh HTTP 200→404 trên preview local. 7 bài QA và 1 bài hoạt động cũ đã archive trong repo; không hiển thị trên website, lịch sử Git đã public.
+- Hosting GitHub Pages Free: repo đã chuyển Public theo quyết định của chủ dự án, bao gồm lịch sử Git và bài archive; gỡ bài chỉ ẩn trên website, không thu hồi được lịch sử/bản sao. Đã lưu source GitHub Actions, Enforce HTTPS bật. URL dự kiến `https://minhnhi841.github.io/ecc-portal-tdp4/`; chưa deploy. Workflow chỉ nằm ở staging, chỉ phát hành từ main; build `PORTAL_BASE_PATH=/ecc-portal-tdp4` đã qua 14/14 test và 162 kiểm tra đường dẫn nội bộ. Chưa kiểm 404 remote, chưa nghiệm thu retry tự động, feedback thực và lịch tiết kiệm. Một poll trống không có execution mới, credit chưa đổi trong mẫu đo; dự trù 1 credit/poll đến khi có số liệu dài hơn. Giữ lịch Make tắt và P2/bot/góp ý nguyên trạng đến cutover được duyệt riêng (Minh + chị Loan).
+- V2/P1/P2 dưới đây là hiện trạng và đường quay lui, không phải quy trình tự đăng V3.
+
+## V2 trên Mac • 18/12/2026
+
+- [Trang chủ](http://127.0.0.1:4621/) dùng minh họa đã duyệt. [Liên hệ](http://127.0.0.1:4621/lien-he/) dùng bản WebP từ ảnh chụp cổng thật. Thông tin đầu mối đang chờ xác nhận.
+- [Ảnh chụp Brave](review/index.html) · [Kết quả thử](docs/UI-V2.md) · [Trạng thái và quyết định còn thiếu](docs/STATUS-2026-12-18.md) · [Điều kiện phát hành](docs/RELEASE-GATES.md)
+- Chỉ phục vụ trên 127.0.0.1. Bot vẫn tắt. [Góp ý – Phản ánh](http://127.0.0.1:4621/gop-y/) nhúng Google Forms qua `feedbackFormUrl`. Khả năng gửi phản hồi phụ thuộc vào trạng thái xuất bản và quyền trả lời của biểu mẫu trên Google Forms. Bản này chưa có cấu hình triển khai.
 
 ## Xem và kiểm tra
 Cần Node.js 22 trở lên; không cần cài gói.
 ```sh
 npm run build
 npm test
-npm run preview
+node --test integrations/feedback/feedback.test.cjs
+PORT=4621 npm run preview
 ```
-Mở http://127.0.0.1:4173/ khi lệnh preview đang chạy. Dừng máy chủ bằng Ctrl+C. Nếu trùng cổng, chạy `PORT=4174 npm run preview`.
+Mở http://127.0.0.1:4621/ khi lệnh preview đang chạy. Dừng máy chủ bằng Ctrl+C. Nếu trùng cổng, chạy `PORT=4174 npm run preview`.
 
 ## Nội dung
 `content/site.json` chứa thiết lập trang. Bài viết riêng trong `content/news` và `content/activities`, dịch vụ trong `content/services`; ảnh đã kiểm và duyệt để trong `media/`, không mang EXIF/vị trí. Đặt thời gian đăng và giờ dịch vụ dạng ISO với múi giờ, thí dụ `2026-12-17T20:00:00+07:00`. Tin tức cần URL và tên nguồn. Bài chưa xuất bản, đã lưu trữ hoặc chưa tới giờ không có trong bản build. Khung soạn duyệt và luồng xuất bản xem tài liệu trong `docs/`; không dùng `status` làm ranh giới phân quyền.
 
 ## Phát hành
-Cấu hình Worker chỉ có Static Assets theo hướng dẫn Cloudflare. Không bật workers.dev hoặc preview URL, không có tuyến public hay nút tích hợp tự động; chưa xác nhận quyền build, ACL và rollback. Giữ địa chỉ tra cứu ban đầu của chủ dự án; không đổi trước xác nhận. Robots noindex không phải quyền truy cập. Không gửi preview tới host public trước nghiệm thu; không đưa thư mục Planning hoặc dữ liệu góp ý lên Git.
+
+Chỉ phát hành sau khi chốt phạm vi và có phê duyệt riêng. Giữ địa chỉ tra cứu hiện tại tới khi chủ dự án chốt địa chỉ đích. Không đưa bản gốc ảnh, thư mục review, Planning hoặc dữ liệu góp ý vào nội dung phục vụ web. Chỉ thư mục dist được dùng cho bản xem trước.
+
+## Hoạt động khu dân cư
+
+Xem [quy trình nhận, duyệt và đưa bài lên V2](docs/EDITORIAL.md).
+
+## Duyệt bài trong Google Sheets
+
+Menu TDP4 hỗ trợ nhập một phản hồi vào tab duyệt, biên tập, duyệt ảnh đính kèm và xác nhận ghi bài vào nhánh `v2` của kho hiện đã Public và gỡ bài. Xem [cách cài đặt và thử Apps Script](integrations/editorial/README.md).
+
+Nhánh V2 trong kho hiện đã Public giữ bài ra quân dạng chữ. Bộ ảnh ra quân còn chờ rà quyền sử dụng và nằm trong bản xem thử trên Mac.
+
+### Giao diện bản 4621 (18/12/2026)
+- Trang chủ có ảnh thu nhỏ và tóm tắt cho tin tức lẫn hoạt động khu dân cư.
+- Bài cuộc thi chuyển đổi số của phường Thành Nhất có áp phích và trình xem quyết định, thể lệ ngay trên trang.
+- Nhánh `v2` là bản dự phòng, không phải bản phát hành; mã nguồn có thể truy cập công khai. Ảnh ra quân chưa xác nhận quyền phổ biến tiếp tục chỉ lưu trên bản nội bộ Mac.

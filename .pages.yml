@@ -1,0 +1,288 @@
+# V3 STAGING • Chỉnh tựa / tóm tắt / nội dung, không tạo/đổi tên/xóa bài.
+# Form → Make là kênh tạo bài; Nhí thực hiện archive theo ID hoặc URL.
+# Quyền CMS thực tế vẫn phải kiểm ở ứng dụng quản trị.
+{
+  "content": [
+    {
+      "name": "news",
+      "type": "collection",
+      "label": "Tin tức",
+      "path": "content/news",
+      "format": "json",
+      "filename": "{fields.slug}.json",
+      "operations": false,
+      "fields": [
+        {
+          "name": "id",
+          "label": "Mã bài",
+          "type": "string",
+          "readonly": true
+        },
+        {
+          "name": "slug",
+          "label": "Đường dẫn",
+          "type": "string",
+          "readonly": true
+        },
+        {
+          "name": "status",
+          "label": "Trạng thái",
+          "type": "string",
+          "readonly": true
+        },
+        {
+          "name": "publishedAt",
+          "label": "Ngày đăng (ISO)",
+          "type": "string",
+          "readonly": true
+        },
+        {
+          "name": "category",
+          "label": "Chuyên mục",
+          "type": "string",
+          "readonly": true
+        },
+        {
+          "name": "title",
+          "label": "Tiêu đề",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "summary",
+          "label": "Tóm tắt",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "body",
+          "label": "Nội dung",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "sourceUrl",
+          "label": "Nguồn tin (URL)",
+          "type": "string",
+          "readonly": true
+        },
+        {
+          "name": "sourceName",
+          "label": "Tên nguồn",
+          "type": "string",
+          "readonly": true
+        },
+        {
+          "name": "cover",
+          "label": "Đường dẫn ảnh bìa",
+          "type": "string",
+          "readonly": true
+        },
+        {
+          "name": "coverAlt",
+          "label": "Mô tả ảnh bìa",
+          "type": "string",
+          "readonly": true
+        },
+        {
+          "name": "gallery",
+          "label": "Album ảnh",
+          "type": "object",
+          "readonly": true,
+          "list": true,
+          "fields": [
+            {
+              "name": "path",
+              "label": "Đường dẫn",
+              "type": "string",
+              "readonly": true
+            },
+            {
+              "name": "alt",
+              "label": "Mô tả",
+              "type": "string",
+              "readonly": true
+            },
+            {
+              "name": "width",
+              "label": "Chiều rộng",
+              "type": "number",
+              "readonly": true
+            },
+            {
+              "name": "height",
+              "label": "Chiều cao",
+              "type": "number",
+              "readonly": true
+            }
+          ]
+        },
+        {
+          "name": "additionalSources",
+          "label": "Nguồn bổ sung",
+          "type": "object",
+          "readonly": true,
+          "list": true,
+          "fields": [
+            {
+              "name": "name",
+              "label": "Tên nguồn",
+              "type": "string",
+              "readonly": true
+            },
+            {
+              "name": "url",
+              "label": "URL",
+              "type": "string",
+              "readonly": true
+            }
+          ]
+        },
+        {
+          "name": "documents",
+          "label": "Văn bản đính kèm",
+          "type": "object",
+          "readonly": true,
+          "list": true,
+          "fields": [
+            {
+              "name": "title",
+              "label": "Tên văn bản",
+              "type": "string",
+              "readonly": true
+            },
+            {
+              "name": "sourceUrl",
+              "label": "URL nguồn",
+              "type": "string",
+              "readonly": true
+            },
+            {
+              "name": "pages",
+              "label": "Trang",
+              "type": "string",
+              "readonly": true,
+              "list": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "activities",
+      "type": "collection",
+      "label": "Hoạt động khu dân cư",
+      "path": "content/activities",
+      "format": "json",
+      "filename": "{fields.slug}.json",
+      "operations": false,
+      "fields": [
+        {
+          "name": "id",
+          "label": "Mã bài",
+          "type": "string",
+          "readonly": true
+        },
+        {
+          "name": "slug",
+          "label": "Đường dẫn",
+          "type": "string",
+          "readonly": true
+        },
+        {
+          "name": "status",
+          "label": "Trạng thái",
+          "type": "string",
+          "readonly": true
+        },
+        {
+          "name": "publishedAt",
+          "label": "Ngày đăng (ISO)",
+          "type": "string",
+          "readonly": true
+        },
+        {
+          "name": "category",
+          "label": "Chuyên mục",
+          "type": "string",
+          "readonly": true
+        },
+        {
+          "name": "title",
+          "label": "Tiêu đề",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "summary",
+          "label": "Tóm tắt",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "body",
+          "label": "Nội dung",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "sourceUrl",
+          "label": "Nguồn tin (URL)",
+          "type": "string",
+          "readonly": true
+        },
+        {
+          "name": "sourceName",
+          "label": "Tên nguồn",
+          "type": "string",
+          "readonly": true
+        },
+        {
+          "name": "cover",
+          "label": "Đường dẫn ảnh bìa",
+          "type": "string",
+          "readonly": true
+        },
+        {
+          "name": "coverAlt",
+          "label": "Mô tả ảnh bìa",
+          "type": "string",
+          "readonly": true
+        },
+        {
+          "name": "gallery",
+          "label": "Album ảnh",
+          "type": "object",
+          "readonly": true,
+          "list": true,
+          "fields": [
+            {
+              "name": "path",
+              "label": "Đường dẫn",
+              "type": "string",
+              "readonly": true
+            },
+            {
+              "name": "alt",
+              "label": "Mô tả",
+              "type": "string",
+              "readonly": true
+            },
+            {
+              "name": "width",
+              "label": "Chiều rộng",
+              "type": "number",
+              "readonly": true
+            },
+            {
+              "name": "height",
+              "label": "Chiều cao",
+              "type": "number",
+              "readonly": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

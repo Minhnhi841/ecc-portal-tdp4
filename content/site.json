@@ -1,1 +1,12 @@
-{"siteName":"Tổ dân phố 4","intro":"Thông tin và dịch vụ cho người dân tại tổ dân phố 4, phường Thành Nhất.","heroImage":"","heroAlt":"","publicServiceUrl":"https://dichvucong.gov.vn/","feedbackFormUrl":"","chatEnabled":false,"pinnedPostIds":[]}
+{
+  "siteName": "Tổ dân phố 4",
+  "intro": "Chào mừng bà con đến với Cổng thông tin điện tử của Tổ Dân Phố 4, phường Thành Nhất. Trang được xây dựng để thông tin và tuyên truyền các nội dung, chủ trương của Đảng và chính sách Nhà Nước. Tổ Dân Phố 4 hướng tới việc xây dựng khu dân cư văn minh và hiện đại",
+  "heroImage": "media/hoi-truong-tdp4.webp",
+  "heroAlt": "Minh họa mặt tiền Hội trường Tổ dân phố 4 với bảng tên đỏ và cổng sắt.",
+  "publicServiceUrl": "https://dichvucong.gov.vn/",
+  "feedbackFormUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfQ0HBbprvOSpAsizQKAKedi63nbUgJnWBD_fp0kKgiiU9cfA/viewform",
+  "chatEnabled": false,
+  "pinnedPostIds": [],
+  "contactImage": "media/cong-hoi-truong.webp",
+  "contactAlt": "Ảnh chụp cổng Hội trường Tổ dân phố 4 nhìn từ vỉa hè, có bảng tên và băng rôn đỏ phía trên."
+}
