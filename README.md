@@ -1,10 +1,12 @@
 # Cổng thông tin Tổ dân phố 4
-Bản xem trước **chỉ chạy trên Mac**, chưa phát hành. Website không lưu dữ liệu cư dân và không gửi câu hỏi tới ECC.
+**Checkpoint 20/12/2026 (VN): V3 STAGING.** Kho mã nguồn Public; GitHub Pages đã cấu hình nhưng website chưa deploy. Bản xem trước V2 trên Mac vẫn là bản nội bộ. Chưa chuyển production.
 
 ## V3 staging • 20/12/2026
+
+**Điểm dừng:** Hạ tầng và luồng đăng/gỡ trên staging đã chuẩn bị; chờ xác nhận phát hành bản thử công khai để nghiệm thu trên GitHub Pages. Không bật Make, merge main hoặc tắt P2 trong checkpoint này. [Bảng nghiệm thu và bước tiếp tục](integrations/v3/README.md#checkpoint-bàn-giao--20122026).
 - Nhánh `v3-staging` riêng, baseline v2 `0897ce8`. [Tiến độ & vận hành V3](integrations/v3/README.md) • [Make staging (Inactive)](https://us2.make.com/532220/scenarios/7522736/edit) • [Pages CMS V3](https://app.pagescms.org/github/Minhnhi841/ecc-portal-tdp4/v3-staging).
 - PASS Form thật → Sheet `V3 Intake` (bỏ dòng trống, giữ số dòng gốc) → Make → GitHub staging: bài 0 ảnh (9 credits), bài 1 ảnh (17 credits), bài tin tức 5 ảnh (37 credits), bài nguồn sai bị chặn (2 credits, không GitHub). ghi bài + ảnh trong cùng commit; nhật ký RECEIVED / STAGING_COMMITTED và archive đã ghi. [V3 Monitor](https://docs.google.com/spreadsheets/d/1PXiqpsMYR2k4yE4McTw254x1g8SVtXvROmxzXHESDaA/edit#gid=320261222) tự đối soát, hiển thị nguồn sai/treo log/pending; không tự retry. Chỉ nhận email Verified được phép, bài mới; không duyệt thủ công.
-- PASS 14/14 website, 7/7 góp ý cô lập, 25/25 biên tập cũ cô lập. Archive 6 bài và 12 ảnh HTTP 200→404 trên preview local. Bài QA đã archive trong repo; không công bố.
+- PASS 14/14 website, 7/7 góp ý cô lập, 25/25 biên tập cũ cô lập. Archive 6 bài và 12 ảnh HTTP 200→404 trên preview local. 7 bài QA và 1 bài hoạt động cũ đã archive trong repo; không hiển thị trên website, lịch sử Git đã public.
 - Hosting GitHub Pages Free: repo đã chuyển Public theo quyết định của chủ dự án, bao gồm lịch sử Git và bài archive; gỡ bài chỉ ẩn trên website, không thu hồi được lịch sử/bản sao. Đã lưu source GitHub Actions, Enforce HTTPS bật. URL dự kiến `https://minhnhi841.github.io/ecc-portal-tdp4/`; chưa deploy. Workflow chỉ nằm ở staging, chỉ phát hành từ main; build `PORTAL_BASE_PATH=/ecc-portal-tdp4` đã qua 14/14 test và 162 kiểm tra đường dẫn nội bộ. Chưa kiểm 404 remote, chưa nghiệm thu retry tự động, feedback thực và lịch tiết kiệm. Một poll trống không có execution mới, credit chưa đổi trong mẫu đo; dự trù 1 credit/poll đến khi có số liệu dài hơn. Giữ lịch Make tắt và P2/bot/góp ý nguyên trạng đến cutover được duyệt riêng (Minh + chị Loan).
 - V2/P1/P2 dưới đây là hiện trạng và đường quay lui, không phải quy trình tự đăng V3.
 
@@ -37,11 +39,11 @@ Xem [quy trình nhận, duyệt và đưa bài lên V2](docs/EDITORIAL.md).
 
 ## Duyệt bài trong Google Sheets
 
-Menu TDP4 hỗ trợ nhập một phản hồi vào tab duyệt, biên tập, duyệt ảnh đính kèm và xác nhận ghi bài vào nhánh `v2` của kho riêng và gỡ bài. Xem [cách cài đặt và thử Apps Script](integrations/editorial/README.md).
+Menu TDP4 hỗ trợ nhập một phản hồi vào tab duyệt, biên tập, duyệt ảnh đính kèm và xác nhận ghi bài vào nhánh `v2` của kho hiện đã Public và gỡ bài. Xem [cách cài đặt và thử Apps Script](integrations/editorial/README.md).
 
-Nhánh V2 trong kho riêng giữ bài ra quân dạng chữ. Bộ ảnh ra quân còn chờ rà quyền sử dụng và nằm trong bản xem thử trên Mac.
+Nhánh V2 trong kho hiện đã Public giữ bài ra quân dạng chữ. Bộ ảnh ra quân còn chờ rà quyền sử dụng và nằm trong bản xem thử trên Mac.
 
 ### Giao diện bản 4621 (18/12/2026)
 - Trang chủ có ảnh thu nhỏ và tóm tắt cho tin tức lẫn hoạt động khu dân cư.
 - Bài cuộc thi chuyển đổi số của phường Thành Nhất có áp phích và trình xem quyết định, thể lệ ngay trên trang.
-- Nhánh `v2` là mã nguồn riêng tư, không phải bản phát hành. Ảnh ra quân chưa xác nhận quyền phổ biến tiếp tục chỉ lưu trên bản nội bộ Mac.
+- Nhánh `v2` là bản dự phòng, không phải bản phát hành; mã nguồn có thể truy cập công khai. Ảnh ra quân chưa xác nhận quyền phổ biến tiếp tục chỉ lưu trên bản nội bộ Mac.
