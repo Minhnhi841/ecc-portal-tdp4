@@ -162,6 +162,7 @@ function frame(route,label,body){
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#ffffff">
 <title>${esc(label)} | TDP4</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg">
 <link rel="stylesheet" href="/portal.css"><script defer src="/portal.js"></script>
 </head><body>
 <a class="skip" href="#main">Bỏ qua điều hướng</a>
@@ -256,6 +257,6 @@ await write('/chinh-sach-rieng-tu/','Quyền riêng tư',page('Quyền riêng t�
   : '<p>Bản xem trước không nhận góp ý, không gửi tin nhắn đến bot và không sử dụng công cụ theo dõi.</p>'));
 await write('/404.html','Không tìm thấy trang',page('Không tìm thấy trang','<p>Địa chỉ có thể đã thay đổi.</p>','Về trang chủ'));
 await fs.copyFile('src/portal-default.jpg',path.join(next,'portal-default.jpg'));
-for(const f of ['portal.css','portal.js'])await fs.copyFile('src/'+f,path.join(next,f));
+for(const f of ['portal.css','portal.js','favicon.svg'])await fs.copyFile('src/'+f,path.join(next,f));
 for(const f of media){await fs.mkdir(path.join(next,'media'),{recursive:true});await fs.copyFile(f,path.join(next,f));}
 await fs.rm('dist',{recursive:true,force:true});await fs.rename(next,'dist');

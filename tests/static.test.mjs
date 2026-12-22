@@ -29,6 +29,7 @@ test('all routes, navigation, persistent dialog and safe preview over HTTP',asyn
    const page=await response.text();
    assert.match(page,/<html lang="vi">/);
    assert.match(page,/noindex,nofollow/);
+   assert.ok(page.includes('href="/favicon.svg"'));
    assert.ok(page.includes(credit));assert.match(page,/class="float" data-chat/);
    assert.match(page,/href="\/lien-he\/">Liên hệ/);
    assert.equal((page.match(/<nav[^>]*>(.*?)<\/nav>/s)[1].match(/<a /g)).length,5);
@@ -43,6 +44,10 @@ test('all routes, navigation, persistent dialog and safe preview over HTTP',asyn
   assert.equal((await fetch(prefix+'/khong-co/')).status,404);
   assert.equal((await fetch(prefix+'/api/chat',{method:'POST'})).status,405);
   assert.equal((await fetch(prefix+'/portal.css')).status,200);
+  const favicon=await fetch(prefix+'/favicon.svg');
+  assert.equal(favicon.status,200);
+  assert.equal(favicon.headers.get('content-type'),'image/svg+xml');
+  assert.equal(await favicon.text(),await fs.readFile('src/favicon.svg','utf8'));
  } finally {server.kill();}
 });
 test('fixture: draft never exported, raw body escaped, invalid source rejected',async()=>{
